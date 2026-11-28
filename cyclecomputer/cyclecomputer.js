@@ -1998,7 +1998,7 @@ export async function processRPM(rpm) {
 export async function processPower(power) {
     let distancem = 0;
     let nextGrade = 0.0;
-    if (bZeroRPMZeroPower && totalRPMPts > 0 && currentRPM == 0){ // if have cadence sensor and current rpm is zero
+    if (bZeroRPMZeroPower && totalRPMPts > 0 && currentRpm == 0){ // if have cadence sensor and current rpm is zero
         power=0;
     }
     //let workoutIndex=0;
