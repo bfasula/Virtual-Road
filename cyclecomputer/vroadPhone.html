@@ -49,6 +49,16 @@
     bottom:0;
     right:0;
 }
+           #windtext {
+  padding: 0.4rem .8rem;
+  border-radius: 10px;
+  border: none;
+  background: #4f46e5;
+  color: white;
+  font-size: 1rem;
+  max-width: 120px;
+  cursor: pointer;
+}
     
      #startbutton {
   padding: 0.4rem .8rem;
@@ -266,8 +276,11 @@
       <button id="startbutton" style="background: rgba(0,0,255, 0.5); color: white;"  onclick="startTimer()"  class="fa fa-play">Start</button>
    </div>
   <!--div class="toprcorner" id="map" opacity:0.8;"></div-->
-     <label id="windlbl" style="position: relative;  top: 0; right: 500;" class="label" for="windlbl" 
-    opacity:0.7;><strong></strong></label>
+    
+       <div id="windtext" style="position: absolute;  top: 0; left: 0; opacity:0.8;">
+<label id="windlbl" class="label" for="windlbl" ><strong></strong></label>
+       </div>
+    
       <div class="rightside" id="mapWindow">
   <div class="drag-handle">Drag map</div>
   <div id="map"></div>
