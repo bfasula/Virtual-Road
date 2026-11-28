@@ -43,6 +43,7 @@ let velocity = 0.0; // mph
 let speed = 0.0; // mps
 
 let bUseWind = true;
+let bUseWindRecalculate = false;
 //var windvelocity = 10.0; //mph
 var windDirection = 0.0; // from North
 let bUseShortcut = true;
@@ -1094,7 +1095,16 @@ maxHR = Number(localStorage.getItem(".maxHR"));
 minHR = Number(localStorage.getItem(".minHR"));
 powerFTP = Number(localStorage.getItem(".powerFTP"));
 emailAddress = localStorage.getItem(".emailAddress");
-windSpeed = Number(localStorage.getItem(".windSpeed")); // mph
+
+var wind=localStorage.getItem(".windSpeed");
+const windParts =wind.split(","); // windSpeed,windDirection
+if (windParts.length >= 1) {
+    windSpeed = Number(windParts[0]); // mph
+}
+if (windParts.length >= 2) {
+    windDirection = Number(windParts[1]); //0-North
+}
+
 coefficientRR =  Number(localStorage.getItem(".coefficientRR"));
 coefficientWR =  Number(localStorage.getItem(".coefficientWR"));
 debugLevel =  Number(localStorage.getItem(".debugLevel"));
@@ -1147,6 +1157,7 @@ if (!minHR) {
 if (!windSpeed) {
     logger(3,"Default windSpeed");
     windSpeed = 0;
+    windDirection = 0;
     localStorage.setItem(".windSpeed", windSpeed);
 }
 
@@ -1202,6 +1213,7 @@ logger(3,"minHR " + minHR);
 logger(3,"powerFTP " + powerFTP);
 logger(3,"emailAddress " + emailAddress);
 logger(3,"windSpeed " + windSpeed);
+logger(3,"windDirection " + windDirection);
 logger(3,"coefficientRR " + coefficientRR);
 logger(3,"coefficientWR " + coefficientWR);
 logger(3,"debug level " + debugLevel);
@@ -1251,24 +1263,24 @@ var newWd;
  for (var j = 0; j < 20; j++) {
 newWs=randomNormal(windSpeed, windSpeed/2); // mean 2, standard deviation 5
 newWd = simulateWindDirection(windDirection, 25);
-console.log("New Wind Speed "+newWs.toFixed(0) + " New Wind Direction "+ newWd.toFixed(0));
+logger(5,"New Wind Speed "+newWs.toFixed(0) + " New Wind Direction "+ newWd.toFixed(0));
      }
 
 
 var h=headwindComponent(0, 0, 0);
-console.log("Wind bearing 0 Speed 0 WindDirecton 0 =" +h );
+logger(5,"Wind bearing 0 Speed 0 WindDirecton 0 =" +h );
 var velo = speedFromWatts(150, 0, 65, 8, coefficientRR, coefficientWR,h) ;     //mps  
-   console.log("watts 150 "+ " v2 " + (velo*2.36).toFixed(2));
+   logger(5,"watts 150 "+ " v2 " + (velo*2.36).toFixed(2));
  h=headwindComponent(0, 10, 0);
-console.log("Wind bearing 0 Speed 10 WindDirecton 0 =" +h );
+logger(5,"Wind bearing 0 Speed 10 WindDirecton 0 =" +h );
 var velo = speedFromWatts(150, 0, 65, 8, coefficientRR, coefficientWR,h) ;     //mps  
    
-console.log("watts 150 "+ " v2 " + (velo*2.36).toFixed(2));
+logger(5,"watts 150 "+ " v2 " + (velo*2.36).toFixed(2));
     h=headwindComponent(0, 10, 180);
-console.log("Wind bearing 0 Speed 10 WindDirecton 180 =" + h);
+logger(5,"Wind bearing 0 Speed 10 WindDirecton 180 =" + h);
 velo = speedFromWatts(150, 0 ,65, 8, coefficientRR, coefficientWR,h ) ;     //mps  
    
-console.log("watts 150 " + " v2 " + (velo*2.36).toFixed(2));
+logger(5,"watts 150 " + " v2 " + (velo*2.36).toFixed(2));
 
     let grade = 0.0
     let elevation = 0.0
@@ -2205,17 +2217,21 @@ export async function processPower(power) {
         var bikelbs=22.0;
         //var hdwmph = 0.0; 
        
-        if (bUseWind) {
-           /*
-            if (totalWindPts++ % 10 == 0) { // recalculation wind every 10 seconds
-                newWindSpeed=randomNormal(windSpeed, windSpeed/2); // mean 2, standard deviation 5
+        if (bUseWind && windSpeed > 0) {
+           
+            if (bUseWindRecalculate && totalWindPts++ % 10 == 0) { // recalculation wind every 10 seconds
+                newWindSpeed=randomNormal(windSpeed, windSpeed/4); // mean 2, standard deviation 5
                 newWindDirection = simulateWindDirection(windDirection, 25);
                 logger(5,"New Wind Speed "+newWindSpeed.toFixed(0) + " New Wind Direction "+ newWindDirection.toFixed(0));
+                document.getElementById("windlbl").innerHTML = " "+windSpeed.toFixed(0)+","+windDirection.toFixed(0);
+                 document.getElementById("windlbl").className = "fas fa-wind";
             }
-            */
+            
             //hdwmph = calcWind(0.0, gpxArray[gradeIndex].bearing, windvelocity, winddirection) ;
             /////////headWindMPH = headwindComponent(gpxArray[gradeIndex].bearing, newWindSpeed, newWindDirection) ;
             headWindMPH = headwindComponent(gpxArray[gradeIndex].bearing, windSpeed, windDirection) ;
+            document.getElementById("windlbl").innerHTML = " "+headWindMPH.toFixed(0)+"mph";
+             document.getElementById("windlbl").className = "fas fa-wind";
             logger(5,"head wind " + headWindMPH + " bearing " +gpxArray[gradeIndex].bearing);
             
             /*
@@ -2228,7 +2244,11 @@ export async function processPower(power) {
   cda: coefficientWR
 }));
 */
-        } else {headWindMPH=0;}
+        } else {
+            headWindMPH=0;
+              document.getElementById("windlbl").innerHTML = "";;
+             document.getElementById("windlbl").className = "";
+        }
         
         var velocity = speedFromWatts(power, grade*100.0, weight, bikelbs/lbs2kg, coefficientRR, coefficientWR,headWindMPH ) ;     //mps  
        
@@ -2245,25 +2265,7 @@ export async function processPower(power) {
     }
 
     document.getElementById("speed").innerHTML = velocity.toFixed(1);
-    /*
-     if (apikey !== undefined && apikey != null) {
-      sendData( document.getElementById('timelbl').textContent, 
-                  document.getElementById('distance').textContent,
-                 power,
-                 currentRpm.toFixed(0) ,
-                 velocity.toFixed(1),
-                 heartRate,
-                  document.getElementById('avespeed').textContent,
-               document.getElementById('avewatts').textContent,
-            document.getElementById('averpm').textContent,
-            document.getElementById('avehr').textContent,
-            document.getElementById('pcal').textContent,
-            document.getElementById('hrcal').textContent,
-              document.getElementById('grade').textContent,
-            document.getElementById('vgear').textContent,
-                );
-     }
-     */
+   
 
     if (velocity >= pauseSpeed) {
         if (appPaused == 1) {
