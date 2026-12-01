@@ -317,6 +317,7 @@ document.getElementById('twatts').innerHTML = (tpower).toFixed(0);
 document.getElementById('twatts').style.backgroundColor=powerColor(tpower);
 export var bUseCalibration = false;
 
+/***************** Shortcut keys **************************/
 document.addEventListener('keydown', function(event) {
     if (bUseShortcut == false) { return;}
     if(event.keyCode == 109) { // minus
@@ -426,6 +427,18 @@ document.addEventListener('keydown', function(event) {
             incMapZoom();
         }
     }
+            /*
+    else if (event.key === "u") {
+        if ( bMetric ) {
+            bMetric=false;
+        
+            }
+        else {
+            bMetric=true;
+            }
+        logger(3,"Use Metric "+bMetric);
+        }
+        */
     else {
         
       // alert("key "+event.keyCode);
@@ -433,288 +446,6 @@ document.addEventListener('keydown', function(event) {
    
 });
 
-
-export function upArrow() {
-    if (ERGMode) {
-        if (bWorkout) {
-            powerFTP = Number(powerFTP) + 10;
-            logger(3,"New ftp " + powerFTP);
-            //alert("Temporary ftp "+powerFTP);
-            tpower = Number(zwoArray[workoutIndex].power) * powerFTP;
-            document.getElementById("twatts").innerHTML = tpower.toFixed(0);
-            document.getElementById("twatts").style.backgroundColor = powerColor(tpower);
-            //document.getElementById('twatts').style.opacity=0.5;
-        } else {
-            tpower = Number(tpower) + 10;
-            document.getElementById("twatts").innerHTML = tpower.toFixed(0);
-            document.getElementById("twatts").style.backgroundColor = powerColor(tpower);
-            if (smartTrainerConnected) {
-                trainerCommands.sendTargetPower(tpower);
-            }
-        }
-    } else {
-        trainerDifficulty += 10;
-        if (trainerDifficulty > 100) {
-            trainerDifficulty = 100;
-        } // up arrow
-        document.getElementById("trdiff").innerHTML = trainerDifficulty;
-    }
-}
-export function downArrow() {
-    if (ERGMode) {
-        if (bWorkout) {
-            powerFTP = Number(powerFTP) - 10;
-            logger(5,"New ftp " + powerFTP);
-            //alert("Temporary ftp "+powerFTP);
-            tpower = Number(zwoArray[workoutIndex].power) * powerFTP;
-            document.getElementById("twatts").innerHTML = tpower.toFixed(0);
-            document.getElementById("twatts").style.backgroundColor = powerColor(tpower);
-            //document.getElementById('twatts').style.opacity=0.5;
-        } else {
-            tpower = Number(tpower) - 10;
-            document.getElementById("twatts").innerHTML = tpower.toFixed(0);
-            document.getElementById("twatts").style.backgroundColor = powerColor(tpower);
-            if (smartTrainerConnected) {
-                trainerCommands.sendTargetPower(tpower);
-            }
-        }
-    } else {
-        trainerDifficulty -= 10;
-        if (trainerDifficulty < 0) {
-            trainerDifficulty = 0;
-        } // down arrow
-        document.getElementById("trdiff").innerHTML = trainerDifficulty;
-    }
-}
-export function minusKey() {
-    if (bUseVirtualWatts) {
-        if (virtualPower > 10.0) {
-            virtualPower = Number(virtualPower) - 10.0;
-        }
-    } else {
-        vgear--;
-        if (vgear < -15) {
-            vgear = -15;
-        }
-        document.getElementById("vgear").innerHTML = vgear;
-    }
-    let element = document.getElementById("virtualgear");
-    element.value = vgear;
-}
-export function plusKey() {
-    if (bUseVirtualWatts) {
-        virtualPower = Number(virtualPower) + 10.0;
-    } else {
-        vgear++;
-        if (vgear > 15) {
-            vgear = 15;
-        }
-        document.getElementById("vgear").innerHTML = vgear;
-    }
-    let element = document.getElementById("virtualgear");
-    element.value = vgear;
-}
-
-function hideHud() {
-    var x = document.getElementById("hud");
-    if (x.style.display === "none") {
-        x.style.display = "block";
-    } else {
-        x.style.display = "none";
-    }
-}
-function hideWorkout() {
-    var x = document.getElementById("barChart");
-    if (x.style.display === "none") {
-        x.style.display = "block";
-    } else {
-        x.style.display = "none";
-    }
-}
-
-
-function toggleMapsize() {
-
-    var x = document.getElementById("map");
-    if (!bUseLargeMap) {
-        document.getElementById("map").setAttribute("class", "fullmap");
-        //x.style.width=1600;
-        // x.style.height=800;
-
-        bUseLargeMap = true;
-        incMapZoom();
-        logger(3,"toggleMapsize enlarge");
-        //document.getElementById('map').setAttribute("style","width:100%");
-        //  document.getElementById('map').setAttribute("style","hieight:80%");
-    } else {
-        document.getElementById("map").setAttribute("class", "toprcorner");
-        // x.style.width=300;
-        // x.style.height=250;
-        bUseLargeMap = false;
-        decMapZoom();
-        logger(3,"toggleMapsize shrink");
-    }
-   updateMapSize();
-    updateMarkerOL(gpxArray[gradeIndex].lat, gpxArray[gradeIndex].lon);
-}
-
-function hideMap() {
-    var x = document.getElementById("map");
-    if (x.style.display === "none") {
-        x.style.display = "block";
-        let i = 0;
-        if (gpsIndex > 0) {
-            i = gpsIndex - 1;
-        }
-
-        //updateMarker(gpsArray[i].lat,gpsArray[i].lon);
-    } else {
-        x.style.display = "none";
-    }
-}
-
-function hideElevationChart() {
-    var x = document.getElementById("chartContainer");
-    if (x.style.display === "none") {
-        x.style.display = "block";
-    } else {
-        x.style.display = "none";
-    }
-}
-function hideWorkoutCells() {
-    document.getElementById("table1").rows[0].cells[4].style.display = "none";
-    document.getElementById("table1").rows[1].cells[4].style.display = "none";
-    document.getElementById("table1").rows[0].cells[5].style.display = "none";
-    document.getElementById("table1").rows[1].cells[5].style.display = "none";
-    document.getElementById("table1").rows[0].cells[6].style.display = "none";
-    document.getElementById("table1").rows[1].cells[6].style.display = "none";
-    const canvas = document.getElementById("barChart");
-    const ctx = canvas.getContext("2d");
-    //document.getElementById("barChart").style.display = "none";
-    ctx.canvas.hidden = true;
-}
-function showWorkoutCells() {
-    document.getElementById("table1").rows[0].cells[4].style.display = "table-cell";
-    document.getElementById("table1").rows[1].cells[4].style.display = "table-cell";
-    document.getElementById("table1").rows[0].cells[5].style.display = "table-cell";
-    document.getElementById("table1").rows[1].cells[5].style.display = "table-cell";
-    document.getElementById("table1").rows[0].cells[6].style.display = "table-cell";
-    document.getElementById("table1").rows[1].cells[6].style.display = "table-cell";
-    const canvas = document.getElementById("barChart");
-    const ctx = canvas.getContext("2d");
-    //document.getElementById("barChart").style.display = "none";
-    ctx.canvas.hidden = true;
-}
-function toggleCalibration() {
-    if (bUseCalibration) {
-        bUseCalibration = false;
-        logger(3,"Calibration off");
-    } else {
-        bUseCalibration = true;
-        logger(3,"Calibration on");
-    }
-}
-
-function toggleZeroRPMZeroPower() {
-    if (bZeroRPMZeroPower) {
-        bZeroRPMZeroPower = false;
-        logger(3,"bZeroRPMZeroPower off");
-    } else {
-        bZeroRPMZeroPower = true;
-        logger(3,"bZeroRPMZeroPower on");
-    }
-}
-function toggleWind() {
-    if (bUseWind) {
-        bUseWind = false;
-        headWindMPH=0;
-        logger(3,"bUseWind off");
-    } else {
-        bUseWind = true;
-        logger(3,"bUseWind on");
-    }
-}
-function toggleAutoShift() {
-    if (!bUseAutoShift) {
-        bUseAutoShift = true;
-        bUseAutoShiftRPM = true;
-        bUseAutoShiftGrade = false;
-        document.getElementById("vgearl").innerHTML = "<b>VGear(AR)</b>";
-    } else if (bUseAutoShiftRPM) {
-        bUseAutoShift = true;
-        bUseAutoShiftRPM = false;
-        bUseAutoShiftGrade = true;
-        baseVgear = vgear; // Make base vgear the current vgear
-        document.getElementById("vgearl").innerHTML = "<b>VGear(AG)</b>";
-    } else if (bUseAutoShiftGrade) {
-        bUseAutoShift = false;
-        bUseAutoShiftRPM = false;
-        bUseAutoShiftGrade = false;
-        document.getElementById("vgearl").innerHTML = "<b>VGear</b>";
-    }
-}
-function hideShowERG() {
-    if (bWorkout) {
-        tpower = Number(zwoArray[workoutIndex].power) * powerFTP;
-    }
-    if (ERGMode) {
-        ERGMode = false;
-        document.getElementById("twattsl").innerHTML = "<b>Target</b>";
-        document.getElementById("twatts").style.backgroundColor = powerColor(tpower);
-        //document.getElementById('twatts').style.opacity=0.5;
-        showVGear();
-        if (!bWorkout) {
-            hideWorkoutCells();
-            if (smartTrainerConnected) {
-                let grade = document.getElementById("grade").textContent;
-                trainerCommands.sendSimulation(
-                    grade * 100.0 * (trainerDifficulty / 100.0) + vgear,
-                    headWindMPH/mps2mph,
-                    coefficientRR,
-                    coefficientWR
-                );
-            }
-        }
-    } else {
-        ERGMode = true;
-        document.getElementById("twattsl").innerHTML = "<b>Target(E)</b>";
-
-        if (smartTrainerConnected) {
-            trainerCommands.sendTargetPower(tpower);
-            // sendTargetPower(tpower);
-        }
-        document.getElementById("twatts").innerHTML = tpower.toFixed(0);
-        document.getElementById("twatts").style.backgroundColor = powerColor(tpower);
-        //document.getElementById('twatts').style.opacity=0.5;
-        hideVGear();
-        if (!bWorkout) {
-            showWorkoutCells();
-
-            if (smartTrainerConnected) {
-                trainerCommands.sendTargetPower(tpower);
-            }
-        }
-    }
-}
-
-function hideVGear() {
-    //hide vgear trdiff
-    document.getElementById("table1").rows[0].cells[11].style.display = "none";
-    document.getElementById("table1").rows[1].cells[11].style.display = "none";
-    document.getElementById("table1").rows[0].cells[10].style.display = "none";
-    document.getElementById("table1").rows[1].cells[10].style.display = "none";
-    document.getElementById("virtualgear").style.display = "none";
-    document.getElementById("vgearlbl").style.display = "none";
-}
-function showVGear() {
-    //show vgear trdiff
-    document.getElementById("table1").rows[0].cells[11].style.display = "table-cell";
-    document.getElementById("table1").rows[1].cells[11].style.display = "table-cell";
-    document.getElementById("table1").rows[0].cells[10].style.display = "table-cell";
-    document.getElementById("table1").rows[1].cells[10].style.display = "table-cell";
-    document.getElementById("virtualgear").style.display = "block";
-    document.getElementById("vgearlbl").style.display = "block";
-}
 
 
 var snd2 = new Audio("data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU1LjEyLjEwMAAAAAAAAAAAAAAA//uQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAAcAAAAIAAAOsAA4ODg4ODg4ODg4ODhVVVVVVVVVVVVVVVVxcXFxcXFxcXFxcXFxjo6Ojo6Ojo6Ojo6OqqqqqqqqqqqqqqqqqsfHx8fHx8fHx8fHx+Pj4+Pj4+Pj4+Pj4+P///////////////9MYXZmNTUuMTIuMTAwAAAAAAAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//uQRAAAAn4Tv4UlIABEwirzpKQADP4RahmJAAGltC3DIxAAFDiMVk6QoFERQGCTCMA4AwLOADAtYEAMBhy4rBAwIwDhtoKAgwoxw/DEQOB8u8McQO/1Agr/5SCDv////xAGBOHz4IHAfBwEAQicEAQBAEAAACqG6IAQBAEAwSIEaNHOiAUCgkJ0aOc/a6MUCgEAQDBJAuCAIQ/5cEAQOCcHAx1g+D9YPyjvKHP/E7//5QEP/+oEwf50FLgApF37Dtz3P3m1lX6yGruoixd2POMuGLxAw8AIonkGyqamRBNxHfz+XRzy1rMP1JHVDJocoFL/TTKBUe2ShqdPf+YGleouMo9zk////+r33///+pZgfb/8a5U/////9Sf////KYMp0GWFNICTXh3idEiGwVhUEjLrJkSkJ9JcGvMy4Fzg2i7UOZrE7tiDDeiZEaRTUYEfrGTUtFAeEuZk/7FC84ZrS8klnutKezTqdbqPe6Dqb3Oa//X6v///qSJJ//yybf/yPQ/nf///+VSZIqROCBrFtJgH2YMHSguW4yRxpcpql//uSZAuAAwI+Xn9iIARbC9v/57QAi/l7b8w1rdF3r239iLW6ayj8ou6uPlwdQyxrUkTzmQkROoskl/SWBWDYC1wAsGxFnWiigus1Jj/0kjgssSU1b/qNhHa2zMoot9NP/+bPzpf8p+h3f//0B4KqqclYxTrTUZ3zbNIfbxuNJtULcX62xPi3HUzD1JU8eziFTh4Rb/WYiegGIF+CeiYkqat+4UAIWat/6h/Lf/qSHs3Olz+s9//dtEZx6JLV6jFv/7//////+xeFoqoJYEE6mhA6ygs11CpXJhA8rSSQbSlMdVU6QHKSR0ewsQ3hy6jawJa7f+oApSwfBIr/1AxAQf/8nBuict8y+dE2P8ikz+Vof/0H4+k6tf0f/6v6k/////8qKjv/1BIam6gCYQjpRBQav4OKosXVrPwmU6KZNlen6a6MB5cJshhL5xsjwZrt/UdFMJkPsOkO0Qp57smlUHeDBT/+swC8hDfv8xLW50u/1r//s3Ol/V9v///S/////yYSf/8YN5mYE2RGrWXGAQDKHMZIOYWE0kNTx5qkxvtMjP/7kmQOAAMFXl5582t2YYvrnz5qbowhfX/sQa3xf6+u/Pi1uiPOmcKJXrOF5EuhYkF1Bbb/3EAiuOWJocX9kycBtMDLId5o7P+pMDYRv1/mDdaP8ul39X1X5IDHrt1o///9S/////85KVVbuCOQNeMpICJ81DqHDGVCurLAa/0EKVUsmzQniQzJVY+w7Nav+kDexOCEgN7iPiImyBmYImrmgCQAcVltnZv2IQsAXL9vqLPlSb+Qk3/6K3MFb+v//b+n////+UJW//Sc1mSKuyRZwAEkXLIQJXLBl6otp8KPhiYHYh+mEAoE+gTBfJgeNItsdG6GYPP/1FkQFHsP3IOPLtavWEOGMf/WThMwEWCpNm6y/+Y+s//OH/1/u/OGX////6v////+bCSoHMzMgsoTebSaIjVR6lKPpG7rCYWmN+jRhtGuXiHi57E0XETEM7EAUl/9IdINsg8wIAAQBmS8ipal6wx8BnH//UYhNzT9L8lH51v6m//u3IhI1r9aP///V/////0iQ//pC87YAWAKKWAQA67PwQ2iCdsikVY4Ya//+5JkC4ADTmzX+01rcFLry/8+DW/OgbNV7NINwQ6e7nTWtXLHHhydAAxwZFU1lQttM3pgMwP6lqdB/rIgABAaxBRnKSLo/cB2hFDz/9MxDiD2l6yh9RTflZKf1Jfr/RfkQYWtL6P///V/////w/icFn///7lAwJp2IBpQ4NESCKe1duJchO8QoLN+zCtDqky4WiQ5rhbUb9av+oQljfDBZdPstVJJFIMSgXUXu39EFGQG//JZus//OG/6X6Lc4l/////t/////Kx4LWYoAQABgwQAGWtOU1f5K1pzNGDvYsecfuce4LdBe8iBuZmBmVdZJVAmuCk8tt/qOi8Ax4QjgywDYEMM0dkkUkqQ1gGCpaf/nTgoQH36vpkMflE7/KRj+k/0n5DiDPS+3///qf////7JizRCya////WaGLygCl0lqppwAH1n/pGM6MCPFK7JP2qJpsz/9EfgHUN4bYUo8kVfxZDd/9ZqXSi31/WXW51D+ZG37/pNycMDbnf///+JaiWbxwJAADEAgAWBoRJquMpaxJQFeTcU+X7VxL3MGIJe//uSZBAABBVs0ftaa3BCS+udTaVvjLV5W+w1rdk5r6x89rW+Bx4xGI3LIG/dK42coANwBynnsZ4f//+t3GfrnRJKgCTLdi1m1ZprMZymUETN4tj3+//9FQEMDmX9L5qVmlaiKVfx3FJ/mH5dfphw6b////60P////qWkMQEfIZq////sMESP4H4fCE0SSBAnknkX+pZzSS2dv1KPN/6hdAJUhIjzKL1L2sDqST/+gwF//ir8REf5h35f2bmDz3//////////jAGKcREwKMQI+VWsj7qNCFp0Zk9ibgh82rKj/JEIFmShuSZMMxk6Jew7BLOh/6wWk1EaAK4nJszopGpdUYh9EYN2/0zQYYnhvJt1j1+pPzpr/TKHXs3z6WdE1N0pm/o///9f/////MpkiIiBeCALJpkgpbKFme7rvPs1/vwM0yWmeNn75xH/+BkEIWITktZ+ijXEi//nC8XQ8v9D5wez86Xv6SL/Lv5ePcrIOl////1/////84bPG1/BwAHSMrAmlSw9S3OfrGMy51bTgmVmHAFtAmCmRg2s1LzmAP/7kmQSgAM9Xs5rM2twXG2Z70IKbg09fT2nva3xgq/mtRe1ui8AFVGaC/9EawNnhihesNgE5E6kir3GVFlof+tEQEpf/rMH50lv5WPH6k2+XX4JUKRpn9Xq//+7f////x3CyAX/4LIzvDgdgAEbFbAc0rGqTO2p1zoKA22l8tFMiuo2RRBOMzZv+mUA2MiAyglI3b9ZwZ0G7jqlt/OcDIKX+/1NblSX+VKfQfP8xuJJGk7////rf////+PgXTv///1JThJJQainmySAB6imUyuVbVttUo7T4Csa821OuF88f62+CZHFnGf///mQgYIEO0SMF2NVy9NxYTdlqJ8AuS4zr//SJoTUJ+CaKKTcZvosrUPo8W/MUv0f033E9E/QpN6P///v/////WRR2mwUAYUABjabRu1vrOLKAF0kIdHjnEx/iNWo7jGn1////mApxNTJQQOU1Het/NoUFTMQs6Vja///THaGIl/0fojl8mjd/Jo8W+ZfpNpCajsz7////6kn/////WRRgDz//LD1KSTDjKOciSAKxdLx5S31uYqKIWj/+5JECgAC8V5M6g9rdFyr6Vo9rW6KtHcr5DEJQRkSpLRklSigvVc4QpmyPe9H3zHR1/in9P/8VNCMJOzYUDyVjfwHP0ZgiZt/3/+9EBnDKbegdUrckhgntHaQ9vX/X/9A/////+r/////mJ3/9ItRcoVRogAcmV9N8z0pvES8QQsKoMGXEymPQyWm6E4HQLqgpv/CZJAtYXQSwoF8e6SB56zABEoW+qgZjJAZovGr0Gl5/OjFKL3JwnaX9v7/X8y1f/////////49WAzMzEYYMZLq6CUANIqbDX7lisBIdraAEPwShTRc9WZ2vAqBc4NQ9GrUNaw0Czcrte0g1NEoiU8NFjx4NFh54FSwlOlgaCp0S3hqo8SLOh3/63f7P/KgKJxxhgGSnAFMCnIogwU5JoqBIDAuBIiNLETyFmiImtYiDTSlb8ziIFYSFv/QPC38zyxEOuPeVGHQ77r/1u/+kq49//6g4gjoVQSUMYQUSAP8PwRcZIyh2kCI2OwkZICZmaZxgnsNY8DmSCWX0idhtz3VTJSqErTSB//1X7TTTVVV//uSZB2P8xwRJ4HvYcItQlWBACM4AAABpAAAACAAADSAAAAEVf/+qCE000VVVVU0002//+qqqqummmmr///qqqppppoqqqqppppoqqATkEjIyIxBlBA5KwUEDBBwkFhYWFhUVFfiqhYWFhcVFRUVFv/Ff/xUVFRYWFpMQU1FMy45OS41qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg=="); 
@@ -784,41 +515,8 @@ export var maximumIncline=15.0;
 let lastEffectiveGrade=0.0;
 let baseVgear=0.0;
 let maximumHR=0;
+let nextGrade = 0.0;
 
-/*
-
-var sel = document.getElementById('connectDevice');
- 
- 
-  sel.onchange = function(){
-       
-     let value=this.options[this.selectedIndex].value;
-     
-      switch(value) {
-  case 'FTMS':  
-        connectFTMS();
-   break;
-
-  case 'PWR':  
-        connectPM();           
-   break;
- case 'HRM':  
-         connectHRM();           
-   break;
-
-  case 'RPM':  
-              connectRPM();           
-   break;
-    case 'RUN':  
-              connectRSC();           
-   break;
-        case 'Virtual':  
-              virtualWatts();           
-   break;
-  
-    }
-  };
-*/
 
 //*********************************************************************
 const SERVICES = [0x1826, 0x180d, 0x1816, 0x1818];
@@ -1086,6 +784,9 @@ if (bMetric) {
     document.getElementById("distancel").innerHTML = "<b>Kilometers</b>";
 }
 
+
+/******************* Get settings from localstorage *******************/
+
 riderAge = Number(localStorage.getItem(".age"));
 riderWeight = Number(localStorage.getItem(".weight"));
 trainerDifficulty = Number(localStorage.getItem(".trainerDifficulty"));
@@ -1282,8 +983,10 @@ velo = speedFromWatts(150, 0 ,65, 8, coefficientRR, coefficientWR,h ) ;     //mp
    
 logger(5,"watts 150 " + " v2 " + (velo*2.36).toFixed(2));
 
-    let grade = 0.0
-    let elevation = 0.0
+/************************ Global values *********************************/
+
+let grade = 0.0
+let elevation = 0.0
 let lbs2kg = 2.204623;
 let mps2mph = 2.236936;
 let mps2kph = 3.6;
@@ -1686,12 +1389,7 @@ async function connectRPM1(props) {
         }],
         acceptAllDevices: false,
     })
-    /*
-    document.getElementById("table1").rows[0].cells[7].style.display = "table-cell";
-    document.getElementById("table1").rows[1].cells[7].style.display = "table-cell";
-    document.getElementById("table1").rows[0].cells[14].style.display = "table-cell";
-    document.getElementById("table1").rows[1].cells[14].style.display = "table-cell";
-    */
+    
     device .addEventListener('gattserverdisconnected', RPMonDisconnected);
     logger(3,`%c\n👩🏼‍⚕️`, 'font-size: 82px;', 'Starting ...\n\n')
     const server = await device.gatt.connect()
@@ -1764,14 +1462,6 @@ async function connectPM1(props) {
      }
 
 
-// Basic example that prints a live updating chart of the heart rate history.
-// Note: This should only be used as a quick/hacky test, it's not optimized.
-
-//let hrData = new Array(200).fill(10)
-
-//console.clear()
-//setupConsoleGraphExample(100, 400)
-//connect({ onChange: printHeartRate }).catch(console.error)
 
 
 export
@@ -1805,6 +1495,8 @@ function printPM1(event) {
 
 }
 */
+
+/*************** Process power meter event ********************/
 function printPM(event) {
   const value = event.target.value;
  
@@ -1825,14 +1517,7 @@ function printPM(event) {
   //logger(5,"Power: %.0fW | Cadence: %.0f RPM | Avg: %.0fW | NP: %.0fW | L/R: %.0f / %.0f%n");
   //logger(5,'Power: ${pwr} | Cadence: %.0f RPM | Avg: %.0fW | NP: %.0fW | L/R: %.0f / %.0f%n');
   logger(3,`Power: ${pwr} W, Cadence: ${rpm ?? 'N/A'} RPM APower ${apwr} NP ${NP}`);
-    /*
-    processor.getInstantPower(),
-    processor.getCadence(),
-    processor.getAveragePower(),
-    processor.getNormalizedPower(),
-    processor.getLeftPower(),
-    processor.getRightPower());
-    */
+    
     
   let index = 0;
 
@@ -1905,6 +1590,7 @@ function connectRSC() {
     }).catch(console.error)
 }
 
+/***************** Process Heart Rate Event ****************/
 function printHeartRate(event) {
 
     heartRate = event.target.value.getUint8(1, true)
@@ -1982,6 +1668,8 @@ export function initializeRoute() {
     beginTime = Date.now();
     
 }
+
+/*************** Process rpm ******************/
 export async function processRPM(rpm) {
     currentRpm = rpm;
     document.getElementById("rpm").innerHTML = rpm.toFixed(0);
@@ -1995,15 +1683,18 @@ export async function processRPM(rpm) {
     }
 }
 
+/****************** Main routine power events from the trainer ********************/
 export async function processPower(power) {
     let distancem = 0;
-    let nextGrade = 0.0;
+    nextGrade = 0.0;
     if (powerMeterConnected && bZeroRPMZeroPower && totalRPMPts > 0 && currentRpm == 0){ // if have cadence sensor and current rpm is zero
         power=0;
     }
     //let workoutIndex=0;
     // gpsTimeArray = Array(gpxArray.length);
-    if (gpsArray === undefined) {
+    
+    /*********** Perform initialization first time through ****************/
+    if (gpsArray === undefined) {  
         logger(5,"gpsArray undefined");
         //gpsIndex=0;
         gpsArray = Array(gpxArray.length * 10); // for upto 10 laps
@@ -2011,27 +1702,7 @@ export async function processPower(power) {
         initStartLoc();
          bUseShortcut = true;
        
-        /*
-        if (bWorkout) {
-            hideShowERG();
-            logger(5,"zwoArray len "+zwoArray.length);
-         //document.getElementById('timeleft').innerHTML = zwoArray[workoutIndex].duration;
-              document.getElementById('tleftl').innerHTML="<b>Time Left("+(workoutIndex)+")</b>";
-        workoutTime=Number(zwoArray[0].duration*1000);
-            setTimeLeft();
-             let tpower=Number(zwoArray[workoutIndex].power)*powerFTP;
-        document.getElementById('twatts').innerHTML = (tpower).toFixed(0);
-             document.getElementById('twatts').style.backgroundColor=powerColor(tpower);
-            logger(5,"Workout time "+workoutTime+" twatts "+document.getElementById('twatts').textContent);
-            }
-            console.log(bicycleSpeed({
-  watts: 200,
-  grade: 0,
-  headwind: 5,
-  mass: 80,
-  cda: 0.32
-}));
-            */
+       
    
     }
 
@@ -2063,35 +1734,17 @@ export async function processPower(power) {
                    + " lastRouteDistance "+ lastRouteDistance.toFixed(2));
         }
 
+        /************************ Find current location in GPX file from Distance meters return Grade **********************/
         gradeIndex = findGPX(distancem);
         logger(5,"miles"+ (distancem/miles2meters).toFixed(2) + " distancem " + distancem.toFixed(1) + " index " + gradeIndex);
 
         updateProgress(distancem, gpxArray[gpxArray.length - 1].distance);
 
         if (gradeIndex < gpxArray.length - 1 && gradeIndex >= 0) {
-            if (bUseSmoothGrade) {
-                grade = gpxArray[gradeIndex + 1].smoothGrade;
-            } else {
-                grade = gpxArray[gradeIndex + 1].grade;
-            }
-
-            if (gradeIndex < gpxArray.length - 2 && gradeIndex >= 0) {
-                if (bUseSmoothGrade) {
-                    nextGrade = gpxArray[gradeIndex + 2].smoothGrade;
-                } else {
-                    grade = gpxArray[gradeIndex + 2].grade;
-                }
-            }
-            // sanity check for grade
-            if (grade > 30) {
-                grade = 30;
-            } else if (grade < -30) {
-                grade = -30;
-            }
-            //if (gradeIndex < gpxArray.length - 3 && gradeIndex >= 0) {
-            //    nextGrade = gpxArray[gradeIndex + 3].smoothGrade;
-            //}
-        } else {
+            
+            determineGrade();
+            
+        } else {  /************** At the end of GPX file so End of Route ****************************/
             lapCounter++;
             // window.alert("lap ended");
             logger(3,"lap " + lapCounter);
@@ -2114,167 +1767,36 @@ export async function processPower(power) {
                     gpsIndex = 0;
                 } else {
                 }
-                //alert("Route Ended");
-                //saveGPS();
-                // saveData();
-                /*
-                    let person = prompt("Please enter your name", "Harry Potter");
-
-                    if (person != null) {
-                    document.getElementById("demo").innerHTML =
-                    "Hello " + person + "! How are you today?";
-                    }
-                    */
+            
             } else {
                 startTimer();
             }
 
             return;
         }
-        if (gradeIndex < gpxArray.length - 1 && gradeIndex >= 0) {
-            /////////////logger(5,"i="+i);
-            elevation = gpxArray[gradeIndex].ele;
-            if (bMetric) {
-                mph = gpxArray[gradeIndex].mps * mps2kph;
-            } else {
-                mph = gpxArray[gradeIndex].mps * mps2mph;
-            }
-            const currentDate = new Date();
-            const gpsTime = currentDate.toISOString().slice(0, 19); //"2011-10-05T14:48:00.000Z"
-//constructor(lat, lon, ele, smoothEle, seconds, grade, smoothGrade, distance, mps, gpsTime, hr, power,rpm, bearing) {
-            if (gpsTime !== lastGPSTime) {
-                let p1 = new GPXPoint(
-                    gpxArray[gradeIndex].lat,
-                    gpxArray[gradeIndex].lon,
-                    gpxArray[gradeIndex].ele,
-                    gpxArray[gradeIndex].smoothEle,
-                    gpxArray[gradeIndex].secs,
-                    gpxArray[gradeIndex].grade,
-                    gpxArray[gradeIndex].smoothGrade,
-                    gpxArray[gradeIndex].totaldistancem,
-                    gpxArray[gradeIndex].mps,
-                    gpsTime,
-                    heartRate,
-                    power,
-                    0,
-                     gpxArray[gradeIndex].bearing
-                );
-                if (gradeIndex % markerFrequency == 0) {
-                    try {
-                        updateMarkerOL(gpxArray[gradeIndex].lat, gpxArray[gradeIndex].lon);
-                    } catch (error) {
-                        console.error("Could not fetch the minimap:", error);
-                    }
-                }
-                gpsArray[gpsIndex++] = p1;
-            }
-            lastGPSTime = gpsTime;
-        }
+        /************************ Add point to new GPX array for output file of Ride ********************/
+        updateNewGPX(power);
+       
         const gradePct = (grade * 100.0).toFixed(1)
         document.getElementById("grade").innerHTML = gradePct;
         const color = getGradeColor(gradePct);
         document.getElementById("grade").style.backgroundColor = color;
     }
 
-    let weight = riderWeight / lbs2kg;
-    if (bMetric) {
-        weight = riderWeight;
-    }
-
-  
-   
-    if ((powerMeterConnected || bUseTrainerPhysics)  // use calculation that includes inertia if only power meter
-      // && totalPMWattsPts > 10
-       ) { // seed new trainer physics model
-  
-    const p = {
-        massKg:   weight+(bikelbs/lbs2kg),          // rider + bike
-        //cda: 0.32,
-        //crr: 0.004,
-        cda:  coefficientWR,
-        crr: coefficientRR,
-        airDensity: 1.226,
-        grade: grade ,
-        drivetrainEff: 0.96,
-        inertiaFactor: 1.05
-    };
-        let deltatime = (totalMSeconds - lastMilliSeconds) / 1000.0;
-        speed = trainerPhysics.updateSpeed(speed, power, deltatime, p); // mps
-        velocity = speed;
-        logger(5,"velocity " + velocity + " dt " + deltatime + " power " + power);
-        lastMilliSeconds =  totalMSeconds ;
-    } else {
-         // velocity = speedFromPower(power, grade * 100.0, elevation, weight, coefficientRR); // mps
-        var bikelbs=22.0;
-        //var hdwmph = 0.0; 
-       
-        if (bUseWind && windSpeed > 0) {
-           
-            if (bUseWindRecalculate && totalWindPts++ % 10 == 0) { // recalculation wind every 10 seconds
-                newWindSpeed=randomNormal(windSpeed, windSpeed/4); // mean 2, standard deviation 5
-                newWindDirection = simulateWindDirection(windDirection, 25);
-                logger(5,"New Wind Speed "+newWindSpeed.toFixed(0) + " New Wind Direction "+ newWindDirection.toFixed(0));
-                document.getElementById("windlbl").innerHTML = " "+windSpeed.toFixed(0)+","+windDirection.toFixed(0);
-                 document.getElementById("windlbl").className = "fas fa-wind";
-            }
-            
-            //hdwmph = calcWind(0.0, gpxArray[gradeIndex].bearing, windvelocity, winddirection) ;
-            /////////headWindMPH = headwindComponent(gpxArray[gradeIndex].bearing, newWindSpeed, newWindDirection) ;
-            headWindMPH = headwindComponent(gpxArray[gradeIndex].bearing, windSpeed, windDirection) ;
-            document.getElementById("windlbl").innerHTML = " "+headWindMPH.toFixed(0)+"mph";
-             document.getElementById("windlbl").className = "fas fa-wind";
-            logger(5,"head wind " + headWindMPH + " bearing " +gpxArray[gradeIndex].bearing);
-            
-            /*
-            console.log(bicycleSpeed({
-  watts: power,
-  grade: grade,
-  headwind: hdwmph/mps2mph, // mps
-  mass: weight+(bikelbs/lbs2kg),
-  crr:coefficientRR,
-  cda: coefficientWR
-}));
-*/
-        } else {
-            headWindMPH=0;
-              document.getElementById("windlbl").innerHTML = "";;
-             document.getElementById("windlbl").className = "";
-        }
-        
-        var velocity = speedFromWatts(power, grade*100.0, weight, bikelbs/lbs2kg, coefficientRR, coefficientWR,headWindMPH ) ;     //mps  
-       
-        logger(7,"watts " + power + " grade "+ (grade*100.0).toFixed(1) + " v2 " + (velocity*mps2mph).toFixed(2));
-        speed = velocity;
-    }
-    
-     
-    
-    if (bMetric) {
-        velocity = velocity * mps2kph;
-    } else {
-        velocity = velocity * mps2mph;
-    }
-
-    document.getElementById("speed").innerHTML = velocity.toFixed(1);
    
 
-    if (velocity >= pauseSpeed) {
-        if (appPaused == 1) {
-            appPaused = 0;
-            startTimer();
-            logger(3,"Starting");
-        }
-    } else {
-        //< pause speed
-        if (appPaused == 1) {
-        } else {
-            appPaused = 1;
-            startTimer();
-            logger(3,"Pausing");
-        }
-    }
+  /***********  Calculate velocity from power, grade, etc ********************************/
+   calculateVelocity(power);
+    
+  /************************ Update HUD accumulate totals and averages **********************/
+   updateHUD();
+   
+}
 
-    if (appStart) {
+function updateHUD() {
+  
+    /************************ Update HUD accumulate totals and averages **********************/
+     if (appStart) {
         totalSpeed += velocity;
         totalSpeedPts++;
         totalVelocity += velocity;
@@ -2339,7 +1861,168 @@ export async function processPower(power) {
         } // if smarttrainerconnected
         lastGradeIndex = gradeIndex;
     } // if appstart
+    }
+
+function calculateVelocity(power) {
+
+ /***********  Calculate velocity from power, grade, etc ********************************/
+    let weight = riderWeight / lbs2kg;
+    if (bMetric) {
+        weight = riderWeight;
+    }
+    if ((powerMeterConnected || bUseTrainerPhysics)  // use calculation that includes inertia if only power meter
+      // && totalPMWattsPts > 10
+       ) { // seed new trainer physics model
+  
+    const p = {
+        massKg:   weight+(bikelbs/lbs2kg),          // rider + bike
+        //cda: 0.32,
+        //crr: 0.004,
+        cda:  coefficientWR,
+        crr: coefficientRR,
+        airDensity: 1.226,
+        grade: grade ,
+        drivetrainEff: 0.96,
+        inertiaFactor: 1.05
+    };
+        let deltatime = (totalMSeconds - lastMilliSeconds) / 1000.0;
+        speed = trainerPhysics.updateSpeed(speed, power, deltatime, p); // mps
+        velocity = speed;
+        logger(5,"velocity " + velocity + " dt " + deltatime + " power " + power);
+        lastMilliSeconds =  totalMSeconds ;
+    } else {
+         // velocity = speedFromPower(power, grade * 100.0, elevation, weight, coefficientRR); // mps
+        var bikelbs=22.0;
+        //var hdwmph = 0.0; 
+       
+        if (bUseWind && windSpeed > 0) {
+           
+            if (bUseWindRecalculate && totalWindPts++ % 10 == 0) { // recalculation wind every 10 seconds
+                newWindSpeed=randomNormal(windSpeed, windSpeed/4); // mean 2, standard deviation 5
+                newWindDirection = simulateWindDirection(windDirection, 25);
+                logger(5,"New Wind Speed "+newWindSpeed.toFixed(0) + " New Wind Direction "+ newWindDirection.toFixed(0));
+                document.getElementById("windlbl").innerHTML = " "+windSpeed.toFixed(0)+","+windDirection.toFixed(0);
+                 document.getElementById("windlbl").className = "fas fa-wind";
+            }
+            
+            //hdwmph = calcWind(0.0, gpxArray[gradeIndex].bearing, windvelocity, winddirection) ;
+            /////////headWindMPH = headwindComponent(gpxArray[gradeIndex].bearing, newWindSpeed, newWindDirection) ;
+            headWindMPH = headwindComponent(gpxArray[gradeIndex].bearing, windSpeed, windDirection) ;
+            document.getElementById("windlbl").innerHTML = " "+headWindMPH.toFixed(0)+"mph";
+             document.getElementById("windlbl").className = "fas fa-wind";
+            logger(5,"head wind " + headWindMPH + " bearing " +gpxArray[gradeIndex].bearing);
+            
+            /*
+            console.log(bicycleSpeed({
+  watts: power,
+  grade: grade,
+  headwind: hdwmph/mps2mph, // mps
+  mass: weight+(bikelbs/lbs2kg),
+  crr:coefficientRR,
+  cda: coefficientWR
+}));
+*/
+        } else {
+            headWindMPH=0;
+              document.getElementById("windlbl").innerHTML = "";;
+             document.getElementById("windlbl").className = "";
+        }
+        
+        velocity = speedFromWatts(power, grade*100.0, weight, bikelbs/lbs2kg, coefficientRR, coefficientWR,headWindMPH ) ;     //mps  
+       
+        logger(7,"watts " + power + " grade "+ (grade*100.0).toFixed(1) + " v2 " + (velocity*mps2mph).toFixed(2));
+        speed = velocity;
+    }
+     if (bMetric) {
+        velocity = velocity * mps2kph;
+    } else {
+        velocity = velocity * mps2mph;
+    }
+
+    document.getElementById("speed").innerHTML = velocity.toFixed(1);
+   
+
+    if (velocity >= pauseSpeed) {
+        if (appPaused == 1) {
+            appPaused = 0;
+            startTimer();
+            logger(3,"Starting");
+        }
+    } else {
+        //< pause speed
+        if (appPaused == 1) {
+        } else {
+            appPaused = 1;
+            startTimer();
+            logger(3,"Pausing");
+        }
+    }
 }
+
+function determineGrade() {
+     if (bUseSmoothGrade) {
+                grade = gpxArray[gradeIndex + 1].smoothGrade;
+            } else {
+                grade = gpxArray[gradeIndex + 1].grade;
+            }
+
+            if (gradeIndex < gpxArray.length - 2 && gradeIndex >= 0) {
+                if (bUseSmoothGrade) {
+                    nextGrade = gpxArray[gradeIndex + 2].smoothGrade;
+                } else {
+                    grade = gpxArray[gradeIndex + 2].grade;
+                }
+            }
+            // sanity check for grade
+            if (grade > 30) {
+                grade = 30;
+            } else if (grade < -30) {
+                grade = -30;
+            }
+    }
+
+function updateNewGPX(power) {
+     /************************ Add point to new GPX array for output file of Ride ********************/
+        if (gradeIndex < gpxArray.length - 1 && gradeIndex >= 0) {
+            /////////////logger(5,"i="+i);
+            elevation = gpxArray[gradeIndex].ele;
+            if (bMetric) {
+                mph = gpxArray[gradeIndex].mps * mps2kph;
+            } else {
+                mph = gpxArray[gradeIndex].mps * mps2mph;
+            }
+            const currentDate = new Date();
+            const gpsTime = currentDate.toISOString().slice(0, 19); //"2011-10-05T14:48:00.000Z"
+//constructor(lat, lon, ele, smoothEle, seconds, grade, smoothGrade, distance, mps, gpsTime, hr, power,rpm, bearing) {
+            if (gpsTime !== lastGPSTime) {
+                let p1 = new GPXPoint(
+                    gpxArray[gradeIndex].lat,
+                    gpxArray[gradeIndex].lon,
+                    gpxArray[gradeIndex].ele,
+                    gpxArray[gradeIndex].smoothEle,
+                    gpxArray[gradeIndex].secs,
+                    gpxArray[gradeIndex].grade,
+                    gpxArray[gradeIndex].smoothGrade,
+                    gpxArray[gradeIndex].totaldistancem,
+                    gpxArray[gradeIndex].mps,
+                    gpsTime,
+                    heartRate,
+                    power,
+                    0,
+                     gpxArray[gradeIndex].bearing
+                );
+                if (gradeIndex % markerFrequency == 0) {
+                    try {
+                        updateMarkerOL(gpxArray[gradeIndex].lat, gpxArray[gradeIndex].lon);
+                    } catch (error) {
+                        console.error("Could not fetch the minimap:", error);
+                    }
+                }
+                gpsArray[gpsIndex++] = p1;
+            }
+            lastGPSTime = gpsTime;
+        }
+    }
 
 function rpmAutoShift(currentRpm, activeRpm) {
     if (bUseAutoShiftRPM && cadenceConnected && currentRpm > activeRpm) {
@@ -2856,4 +2539,288 @@ function getGPS() {
     text += footer;
     return text;
 }
+
+    
+export function upArrow() {
+    if (ERGMode) {
+        if (bWorkout) {
+            powerFTP = Number(powerFTP) + 10;
+            logger(3,"New ftp " + powerFTP);
+            //alert("Temporary ftp "+powerFTP);
+            tpower = Number(zwoArray[workoutIndex].power) * powerFTP;
+            document.getElementById("twatts").innerHTML = tpower.toFixed(0);
+            document.getElementById("twatts").style.backgroundColor = powerColor(tpower);
+            //document.getElementById('twatts').style.opacity=0.5;
+        } else {
+            tpower = Number(tpower) + 10;
+            document.getElementById("twatts").innerHTML = tpower.toFixed(0);
+            document.getElementById("twatts").style.backgroundColor = powerColor(tpower);
+            if (smartTrainerConnected) {
+                trainerCommands.sendTargetPower(tpower);
+            }
+        }
+    } else {
+        trainerDifficulty += 10;
+        if (trainerDifficulty > 100) {
+            trainerDifficulty = 100;
+        } // up arrow
+        document.getElementById("trdiff").innerHTML = trainerDifficulty;
+    }
+}
+export function downArrow() {
+    if (ERGMode) {
+        if (bWorkout) {
+            powerFTP = Number(powerFTP) - 10;
+            logger(5,"New ftp " + powerFTP);
+            //alert("Temporary ftp "+powerFTP);
+            tpower = Number(zwoArray[workoutIndex].power) * powerFTP;
+            document.getElementById("twatts").innerHTML = tpower.toFixed(0);
+            document.getElementById("twatts").style.backgroundColor = powerColor(tpower);
+            //document.getElementById('twatts').style.opacity=0.5;
+        } else {
+            tpower = Number(tpower) - 10;
+            document.getElementById("twatts").innerHTML = tpower.toFixed(0);
+            document.getElementById("twatts").style.backgroundColor = powerColor(tpower);
+            if (smartTrainerConnected) {
+                trainerCommands.sendTargetPower(tpower);
+            }
+        }
+    } else {
+        trainerDifficulty -= 10;
+        if (trainerDifficulty < 0) {
+            trainerDifficulty = 0;
+        } // down arrow
+        document.getElementById("trdiff").innerHTML = trainerDifficulty;
+    }
+}
+export function minusKey() {
+    if (bUseVirtualWatts) {
+        if (virtualPower > 10.0) {
+            virtualPower = Number(virtualPower) - 10.0;
+        }
+    } else {
+        vgear--;
+        if (vgear < -15) {
+            vgear = -15;
+        }
+        document.getElementById("vgear").innerHTML = vgear;
+    }
+    let element = document.getElementById("virtualgear");
+    element.value = vgear;
+}
+export function plusKey() {
+    if (bUseVirtualWatts) {
+        virtualPower = Number(virtualPower) + 10.0;
+    } else {
+        vgear++;
+        if (vgear > 15) {
+            vgear = 15;
+        }
+        document.getElementById("vgear").innerHTML = vgear;
+    }
+    let element = document.getElementById("virtualgear");
+    element.value = vgear;
+}
+
+function hideHud() {
+    var x = document.getElementById("hud");
+    if (x.style.display === "none") {
+        x.style.display = "block";
+    } else {
+        x.style.display = "none";
+    }
+}
+function hideWorkout() {
+    var x = document.getElementById("barChart");
+    if (x.style.display === "none") {
+        x.style.display = "block";
+    } else {
+        x.style.display = "none";
+    }
+}
+
+
+function toggleMapsize() {
+
+    var x = document.getElementById("map");
+    if (!bUseLargeMap) {
+        document.getElementById("map").setAttribute("class", "fullmap");
+        //x.style.width=1600;
+        // x.style.height=800;
+
+        bUseLargeMap = true;
+        incMapZoom();
+        logger(3,"toggleMapsize enlarge");
+        //document.getElementById('map').setAttribute("style","width:100%");
+        //  document.getElementById('map').setAttribute("style","hieight:80%");
+    } else {
+        document.getElementById("map").setAttribute("class", "toprcorner");
+        // x.style.width=300;
+        // x.style.height=250;
+        bUseLargeMap = false;
+        decMapZoom();
+        logger(3,"toggleMapsize shrink");
+    }
+   updateMapSize();
+    updateMarkerOL(gpxArray[gradeIndex].lat, gpxArray[gradeIndex].lon);
+}
+
+function hideMap() {
+    var x = document.getElementById("map");
+    if (x.style.display === "none") {
+        x.style.display = "block";
+        let i = 0;
+        if (gpsIndex > 0) {
+            i = gpsIndex - 1;
+        }
+
+        //updateMarker(gpsArray[i].lat,gpsArray[i].lon);
+    } else {
+        x.style.display = "none";
+    }
+}
+
+function hideElevationChart() {
+    var x = document.getElementById("chartContainer");
+    if (x.style.display === "none") {
+        x.style.display = "block";
+    } else {
+        x.style.display = "none";
+    }
+}
+function hideWorkoutCells() {
+    document.getElementById("table1").rows[0].cells[4].style.display = "none";
+    document.getElementById("table1").rows[1].cells[4].style.display = "none";
+    document.getElementById("table1").rows[0].cells[5].style.display = "none";
+    document.getElementById("table1").rows[1].cells[5].style.display = "none";
+    document.getElementById("table1").rows[0].cells[6].style.display = "none";
+    document.getElementById("table1").rows[1].cells[6].style.display = "none";
+    const canvas = document.getElementById("barChart");
+    const ctx = canvas.getContext("2d");
+    //document.getElementById("barChart").style.display = "none";
+    ctx.canvas.hidden = true;
+}
+function showWorkoutCells() {
+    document.getElementById("table1").rows[0].cells[4].style.display = "table-cell";
+    document.getElementById("table1").rows[1].cells[4].style.display = "table-cell";
+    document.getElementById("table1").rows[0].cells[5].style.display = "table-cell";
+    document.getElementById("table1").rows[1].cells[5].style.display = "table-cell";
+    document.getElementById("table1").rows[0].cells[6].style.display = "table-cell";
+    document.getElementById("table1").rows[1].cells[6].style.display = "table-cell";
+    const canvas = document.getElementById("barChart");
+    const ctx = canvas.getContext("2d");
+    //document.getElementById("barChart").style.display = "none";
+    ctx.canvas.hidden = true;
+}
+function toggleCalibration() {
+    if (bUseCalibration) {
+        bUseCalibration = false;
+        logger(3,"Calibration off");
+    } else {
+        bUseCalibration = true;
+        logger(3,"Calibration on");
+    }
+}
+
+function toggleZeroRPMZeroPower() {
+    if (bZeroRPMZeroPower) {
+        bZeroRPMZeroPower = false;
+        logger(3,"bZeroRPMZeroPower off");
+    } else {
+        bZeroRPMZeroPower = true;
+        logger(3,"bZeroRPMZeroPower on");
+    }
+}
+function toggleWind() {
+    if (bUseWind) {
+        bUseWind = false;
+        headWindMPH=0;
+        logger(3,"bUseWind off");
+    } else {
+        bUseWind = true;
+        logger(3,"bUseWind on");
+    }
+}
+function toggleAutoShift() {
+    if (!bUseAutoShift) {
+        bUseAutoShift = true;
+        bUseAutoShiftRPM = true;
+        bUseAutoShiftGrade = false;
+        document.getElementById("vgearl").innerHTML = "<b>VGear(AR)</b>";
+    } else if (bUseAutoShiftRPM) {
+        bUseAutoShift = true;
+        bUseAutoShiftRPM = false;
+        bUseAutoShiftGrade = true;
+        baseVgear = vgear; // Make base vgear the current vgear
+        document.getElementById("vgearl").innerHTML = "<b>VGear(AG)</b>";
+    } else if (bUseAutoShiftGrade) {
+        bUseAutoShift = false;
+        bUseAutoShiftRPM = false;
+        bUseAutoShiftGrade = false;
+        document.getElementById("vgearl").innerHTML = "<b>VGear</b>";
+    }
+}
+function hideShowERG() {
+    if (bWorkout) {
+        tpower = Number(zwoArray[workoutIndex].power) * powerFTP;
+    }
+    if (ERGMode) {
+        ERGMode = false;
+        document.getElementById("twattsl").innerHTML = "<b>Target</b>";
+        document.getElementById("twatts").style.backgroundColor = powerColor(tpower);
+        //document.getElementById('twatts').style.opacity=0.5;
+        showVGear();
+        if (!bWorkout) {
+            hideWorkoutCells();
+            if (smartTrainerConnected) {
+                let grade = document.getElementById("grade").textContent;
+                trainerCommands.sendSimulation(
+                    grade * 100.0 * (trainerDifficulty / 100.0) + vgear,
+                    headWindMPH/mps2mph,
+                    coefficientRR,
+                    coefficientWR
+                );
+            }
+        }
+    } else {
+        ERGMode = true;
+        document.getElementById("twattsl").innerHTML = "<b>Target(E)</b>";
+
+        if (smartTrainerConnected) {
+            trainerCommands.sendTargetPower(tpower);
+            // sendTargetPower(tpower);
+        }
+        document.getElementById("twatts").innerHTML = tpower.toFixed(0);
+        document.getElementById("twatts").style.backgroundColor = powerColor(tpower);
+        //document.getElementById('twatts').style.opacity=0.5;
+        hideVGear();
+        if (!bWorkout) {
+            showWorkoutCells();
+
+            if (smartTrainerConnected) {
+                trainerCommands.sendTargetPower(tpower);
+            }
+        }
+    }
+}
+
+function hideVGear() {
+    //hide vgear trdiff
+    document.getElementById("table1").rows[0].cells[11].style.display = "none";
+    document.getElementById("table1").rows[1].cells[11].style.display = "none";
+    document.getElementById("table1").rows[0].cells[10].style.display = "none";
+    document.getElementById("table1").rows[1].cells[10].style.display = "none";
+    document.getElementById("virtualgear").style.display = "none";
+    document.getElementById("vgearlbl").style.display = "none";
+}
+function showVGear() {
+    //show vgear trdiff
+    document.getElementById("table1").rows[0].cells[11].style.display = "table-cell";
+    document.getElementById("table1").rows[1].cells[11].style.display = "table-cell";
+    document.getElementById("table1").rows[0].cells[10].style.display = "table-cell";
+    document.getElementById("table1").rows[1].cells[10].style.display = "table-cell";
+    document.getElementById("virtualgear").style.display = "block";
+    document.getElementById("vgearlbl").style.display = "block";
+}
+
 
