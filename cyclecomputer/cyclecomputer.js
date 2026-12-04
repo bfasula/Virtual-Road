@@ -1673,7 +1673,7 @@ export function initializeRoute() {
 export async function processRPM(rpm) {
     currentRpm = rpm;
     document.getElementById("rpm").innerHTML = rpm.toFixed(0);
-    if (appStart) {
+    if (appStart && rpm >0) { //ignore coasting rpm
         totalRPM += rpm;
         totalRPMPts++;
 
