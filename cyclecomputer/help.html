@@ -13,7 +13,7 @@
              
 		<P> To do a ride first select the video you want to use by clicking on the <b>Rides</b> button to use a supplied ride video or the <b>GPX</b> and <b>Video</b> buttons if you are using your own videos. You can start anywhere on the route by entering the distance in miles in the text area next to the <b>Start</b> button. You must enter the starting location before connecting the trainer. Then select the type of device to connect from the <b>Connect Device</b> drop down list, and then click on it to connect to the device. A smart trainer , heart rate monitor and cadence sensor or run pod can be used.  
 		  Once your devices are connected begin pedalling and then press the <b>Start</b> button to begin. The video will pause when the speed goes below the Pause speed parameter which defaults to 1 mph.
-		When you are finished press the <b>Stop</b> button and then click on <b>Save Data</b> to save the GPX file and Data to a folder that you select.To upload your ride to STRAVA click on the Strava link on the Home page and then upload the file by clicking the Upload button and browse to the folder where you save the GPS file. 
+		When you are finished press the <b>Stop</b> button and then click on <b>Save Ride</b> to save the GPX file and Data to a folder that you select.To upload your ride to STRAVA click on the Strava link on the Home page and then upload the file by clicking the Upload button and browse to the folder where you saved the GPX file. 
 		<!--P>The app requires a GPX file with accurate elevation. I recommend a GPX file from Strava which has been tested and formats may not work. The GPX file needs to be editted to remove statements before the trkseg.
 		The GPX file should be placed in the folder (webserver)/cyclecomputer/videos. 
 		
@@ -24,9 +24,10 @@
     
     <P>When using Simulation mode (non Workout) you can change Grade effect percent, using the up and down arrow keys. This will reduce steepness of hills if it it less than 100%. Zero will be the same as riding on flat roads. It will not affect your speed which is computed from watts.</P>
   
-     <P>There are 31 virtual gears, -15 to +15. The zero virtual gear is the default and is the same as using no virtual gear. The virtual gear can be changed by using the - and + keys. The virtual gearing is implemented by changing the Grade sent to the trainer</P>
+     <P>There are 31 virtual gears, -15 to +15. The zero virtual gear is the default and is the same as using no virtual gear. The virtual gear can be changed by using the - and + keys. The virtual gearing is implemented by changing the Grade sent to the trainer. You can also change the virtual gear by using the drop down list of gears.</P>
     <P>There is an Automatic Shift option (AR) that uses your RPM if you have a Cadence sensor connected. Once the cadence gets about the maximum threshold, the virtual gear will be increased and once the cadence gets below the minimum threshold the virtual gear is decreased. The maximum and minimum values default to 95 and 85. They can be set in the settings page to different values. Automatic Shift is turned on and off via the "a" shortcut key. Another Automatic Shift option (AG) uses the grade of the road to determine the virtual gear. The "a" shortcut key will toggle through the options. The AG Automatic Shift will use the current virtual gear when turned on as the base gear. All shifts will be relative to the base gear. </P>
     
-    <P> If you have a dumb trainer you can still use to app with virtual power. In the Connect Device dropdown select Virtual Power. You can increase and decrease the power with the plus(+) and minuse(-) keys. </P>
+    <P> If you have a dumb trainer you can still use to app with virtual power. Select the VP checkbox for Virtual Power. You can increase and decrease the power with the plus(+) and minuse(-) keys. </P>
+    <P> Wind is simulated if you add a wind speed in the settings as MPH. Wind directon is assumed North (0 Degrees) unless you add a direction which can be added after the speed with a comma such as 10,180. Wind directon is in degrees from north which is 0 degrees.</P>
     <!--P>Dashboard - You can use your phone to display metrics and control the virtual gear, and start/stop. Use the QRcode displayed on the main page.</P-->
        </body>
