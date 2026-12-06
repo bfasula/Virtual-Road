@@ -39,8 +39,8 @@ window.onbeforeunload = function () {
 let trainerPhysics = new TrainerPhysics();
 let blePowerMeterProcessor = new BlePowerMeterProcessor();
 let lastMilliSeconds = 0;
-let velocity = 0.0; // mph
-let speed = 0.0; // mps
+let velocity = 5.0; // mph
+let speed = 5.0; // mps
 
 let bUseWind = true;
 let bUseWindRecalculate = false;
@@ -1870,12 +1870,13 @@ function calculateVelocity(power) {
     if (bMetric) {
         weight = riderWeight;
     }
+     var bikelbs=22.0;
     if ((powerMeterConnected || bUseTrainerPhysics)  // use calculation that includes inertia if only power meter
       // && totalPMWattsPts > 10
        ) { // seed new trainer physics model
-  
+    let mass = weight+(bikelbs/lbs2kg);
     const p = {
-        massKg:   weight+(bikelbs/lbs2kg),          // rider + bike
+        massKg:  mass,          // rider + bike
         //cda: 0.32,
         //crr: 0.004,
         cda:  coefficientWR,
@@ -1892,7 +1893,7 @@ function calculateVelocity(power) {
         lastMilliSeconds =  totalMSeconds ;
     } else {
          // velocity = speedFromPower(power, grade * 100.0, elevation, weight, coefficientRR); // mps
-        var bikelbs=22.0;
+       
         //var hdwmph = 0.0; 
        
         if (bUseWind && windSpeed > 0) {
