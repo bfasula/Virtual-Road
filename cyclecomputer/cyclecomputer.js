@@ -512,7 +512,7 @@ export let initialDistance = 0; //miles
 export var minimumIncline=-15.0;
 export var maximumIncline=15.0;
 
-let lastEffectiveGrade=0.0;
+let lastEffectiveGrade=99.0;
 let baseVgear=0.0;
 let maximumHR=0;
 let nextGrade = 0.0;

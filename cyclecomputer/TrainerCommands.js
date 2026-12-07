@@ -1,4 +1,4 @@
-
+import {logger} from './cyclecomputer.js';
 export class TrainerCommands {
     constructor(treadmillControl) {
         this.treadmillControl = treadmillControl;
@@ -60,7 +60,7 @@ export class TrainerCommands {
         }
     }
     
-async  sendSimulation(gradient, windSpeed, coefficientRR, coefficientWR) {
+async  sendSimulation(gradePercent, windSpeedMps, coefficientRR, coefficientWR) {
     //console.log("TrainerCommands:sendSimulation grade="+ gradient);
     /*
     if (!this.treadmillControl.smartTrainerConnected) {
@@ -85,7 +85,7 @@ async  sendSimulation(gradient, windSpeed, coefficientRR, coefficientWR) {
     };
  */
 
-
+logger(7,"TrainerCommands:sendSimulation Grade "+ gradePercent + ",WS " + windSpeedMps +  ",CRR " + coefficientRR + ", WR "  + coefficientWR);
 
     //let windSpeed = 0
     //let gradient=0
@@ -93,20 +93,37 @@ async  sendSimulation(gradient, windSpeed, coefficientRR, coefficientWR) {
     //let coefficientWR = 0.50
     const buffer = new ArrayBuffer(length);
     const view = new DataView(buffer);
-    view.setUint8(0, opCode);
+    
+    // FTMS scaling:
+  // Wind speed: SINT16, 0.001 m/s
+  // Grade:      SINT16, 0.01 percent
+  // Crr:        UINT8,  0.0001
+  // Cw:         UINT8,  0.01
+  const wind = Math.round(windSpeedMps * 1000);
+  const grade = Math.round(gradePercent * 100);
+  const rollingResistance = Math.round(coefficientRR * 10000);
+  const windResistance = Math.round(coefficientWR * 100);
+  view.setUint8(0, 0x11);
+  view.setInt16(1, wind, true);                  // little-endian
+  view.setInt16(3, grade, true);                 // little-endian
+  view.setUint8(5, rollingResistance);
+  view.setUint8(6, windResistance);
 
-    view.setInt16(1, (windSpeed * 1000.0), true);
-    view.setInt16(3, (gradient * 100.0), true);
+    /*
+    view.setUint8(0, opCode);
+    view.setInt16(1, (windSpeedMps * 1000.0), true);
+    view.setInt16(3, (gradePercent * 100.0), true);
     view.setUint8(5, (coefficientRR * 10000.0), true)
     view.setUint8(6, (coefficientWR * 100.0), true);
+*/
+    
     //console.log(view)
     const opCode2 = view.getUint8(0);
     const windSpeed2 = view.getInt16(1, true);
     const grade2 = view.getInt16(3, true);
     const crr = view.getUint8(5, true);
-    const windResistance = view.getUint8(6, true);
-    //console.log("TrainerCommands:sendSimulation "+ opCode2 + "," + windSpeed2 + "," + grade2 + "," + crr + "," + windResistance);
-    //let result = await writeWithRetry(view);
+    const wr = view.getUint8(6, true);
+    logger(7,"TrainerCommands:sendSimulation "+ opCode2 + "," + windSpeed2 + "," + grade2 + "," + crr + "," + wr);    //let result = await writeWithRetry(view);
     //     console.log('send Command',result);
 
     //cpCharacteristic = await ftmsService.getCharacteristic(0x2ad9)
@@ -137,7 +154,7 @@ async sendTargetPower(power) {
         view.setUint8( 0, opCode, true);
         view.setUint16(1, power,  true);
 
-        console.log(`TrainerCommands: sendTargetPower: powerTarget: ${power}`);
+        logger(7,`TrainerCommands: sendTargetPower: powerTarget: ${power}`);
     try {
        
         
@@ -147,7 +164,7 @@ async sendTargetPower(power) {
     }
     }
 async  setInclination(inc) {
-    console.log("TrainerCommands:setInclination");
+    logger(7,"TrainerCommands:setInclination "+inc);
    
     const buffer = new ArrayBuffer(3);
     const view = new DataView(buffer);
