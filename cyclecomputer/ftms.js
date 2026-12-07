@@ -1,6 +1,6 @@
 import {dec2bin} from './util.js';
 import {appStart,totalSeconds,processPower,powerMeterConnected,processRPM,logger} from './cyclecomputer.js';
-
+import {hasCrankData} from './csc.js';
 
 let totalWatts=0
 let totalWattsPts=0
@@ -113,12 +113,10 @@ const remainingTimePresent       =  ((flags >> 12) & 1) > 0
           
       
     let i=2
-    const s = event.target.value.getUint16(i,true) // (1)
-      logger(7,"i "+i+"InstantaneousSpeed " + s + " " + s  + " "+dec2bin(s))
+    const s = event.target.value.getUint16(i,true) * 0.01; // km/h(1)  
+      let speed= s * .621371192; // mph
+      logger(7,"InstantaneousSpeed kph " + s.toFixed(1) + " mph " + speed.toFixed(1))
     
-      //let speed= s / 100.0 * .621371192; // mph
-      //let speed= s * .621371192;
-      //console.log("InstantaneousSpeed " + s + " " + speed)
     /*
      document.getElementById('speed').innerHTML = speed.toFixed(1)
        if (appStart) {
@@ -138,7 +136,7 @@ const remainingTimePresent       =  ((flags >> 12) & 1) > 0
     } 
  //    const cadenceRpm = cadenceFromFtmsEvent(event);
  // if (cadenceRpm !== null) console.log("RPM " +cadenceRpm);
-    if (cadencePresent) {
+    if (cadencePresent && !hasCrankData) {
         ftmsCadence=true;
         console.log("cadencePresent")
         
@@ -227,6 +225,20 @@ const remainingTimePresent       =  ((flags >> 12) & 1) > 0
 
     
 }
+/*const speedKmh = speedFromFtmsEvent(event);
+  if (speedKmh !== null) console.log(speedKmh);*/
+function speedFromFtmsEvent(event) {
+  const data = event.target.value; // DataView
+  const flags = data.getUint16(0, true);
+
+  // Bit 0 set means "More Data" and instantaneous speed is omitted.
+  if (flags & 0x0001) return null;
+
+  return data.getUint16(2, true) * 0.01; // km/h
+}
+/* const cadenceRpm = cadenceFromFtmsEvent(event);
+  if (cadenceRpm !== null) console.log(cadenceRpm);*/
+
 function cadenceFromFtmsEvent(event) {
   const data = event.target.value; // DataView from characteristicvaluechanged
   const flags = data.getUint16(0, true); // little-endian flags
