@@ -12,6 +12,8 @@ let lastDistance = 0;
 
 let lastCrankAtMs = null;
 let lastCrankIntervalMs = 0;
+export var hasCrankData = false;
+export var hasWheelData =false;
 
  let i=0;
 /*
@@ -35,11 +37,12 @@ export function printCSC(event) {
        i=0;
         const bits1 = event.target.value.getUint8(i++,true)
         
-        let hasWheelData = (bits1 & 0x01) > 0;
-        let hasCrankData = (bits1 & 0x02) > 0;
+        hasWheelData = (bits1 & 0x01) > 0;
+        hasCrankData = (bits1 & 0x02) > 0;
     wheelData(hasWheelData);
      
        if (hasCrankData) {
+           
     modifyCadenceConnected(true);
                 //format = BluetoothGattCharacteristic.FORMAT_UINT16;
                 //newTotalCrankRevolutions = characteristic.getIntValue(format, i);

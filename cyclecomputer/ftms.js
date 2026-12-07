@@ -1,5 +1,5 @@
 import {dec2bin} from './util.js';
-import {appStart,totalSeconds,processPower,powerMeterConnected} from './cyclecomputer.js';
+import {appStart,totalSeconds,processPower,powerMeterConnected,processRPM,logger} from './cyclecomputer.js';
 
 
 let totalWatts=0
@@ -9,6 +9,8 @@ let totalCadPts=0
 let totalSpeed=0
 let totalSpeedPts=0
 let totalDistance=0
+export var ftmsPower=false;
+export var ftmsCadence=false;
 
 export function printWatts(event) { 
     //console.log("\n")
@@ -112,7 +114,7 @@ const remainingTimePresent       =  ((flags >> 12) & 1) > 0
       
     let i=2
     const s = event.target.value.getUint16(i,true) // (1)
-      //console.log("i "+i+"InstantaneousSpeed " + s + " " + s  + " "+dec2bin(s))
+      logger(7,"i "+i+"InstantaneousSpeed " + s + " " + s  + " "+dec2bin(s))
     
       //let speed= s / 100.0 * .621371192; // mph
       //let speed= s * .621371192;
@@ -130,40 +132,47 @@ const remainingTimePresent       =  ((flags >> 12) & 1) > 0
      i += 2;
    
        if (avgSpeedPresent ) {
-        //console.log("avgSpeedPresent")
+         logger(7,"avgSpeedPresent")
          //console.log("flags " + flags+ " "+dec2bin(flags))
              i += 2;
     } 
+ //    const cadenceRpm = cadenceFromFtmsEvent(event);
+ // if (cadenceRpm !== null) console.log("RPM " +cadenceRpm);
     if (cadencePresent) {
-       // console.log("cadencePresent")
+        ftmsCadence=true;
+        console.log("cadencePresent")
         
-          const cadence = event.target.value.getUint16(i,true)/2 //(3)
-           //console.log("i "+i+ " 64 Cadence "+ cadence  + " "+dec2bin(cadence));
+          const cadence = event.target.value.getUint16(i,true) * 0.5 //(3)
+            logger(7,"i "+i+ " 64 Cadence "+ cadence  + " "+dec2bin(cadence));
+        processRPM(cadence);
+        /*
          document.getElementById('rpm').innerHTML = cadence
          if (appStart) {
                 totalCad += cadence
                 totalCadPts++
                 document.getElementById('averpm').innerHTML = (totalCad/totalCadPts).toFixed(0)
                 }
+                */
           i += 2;
     } 
     if (avgCadencePresent ) {
-        //console.log("avgCadencePresent")
+       logger(7,"avgCadencePresent")
      //console.log("flags " + flags+ " "+dec2bin(flags))
           i += 2;
     } 
     if (distancePresent ) {
-        //console.log("distancePresent")
+        logger(7,"distancePresent")
          //console.log("flags " + flags+ " "+dec2bin(flags))
           i += 2;
     } 
         if (resistancePresent ) {
-        //console.log("resistancePresent")
+        logger(7,"resistancePresent")
              //console.log("flags " + flags+ " "+dec2bin(flags))
               i += 2;
     } 
             if (powerPresent ) {
-        //console.log("powerPresent")
+            ftmsPower=true;
+        logger(7,"powerPresent")
                
                    const power = event.target.value.getUint16(i,true) // i=5 power (5)
                 if (!powerMeterConnected) { // let power meter process power
@@ -184,32 +193,32 @@ const remainingTimePresent       =  ((flags >> 12) & 1) > 0
                   i += 2;
     } 
                 if (avgPowerPresent ) {
-       // console.log("avgPowerPresent")
+        logger(7,"avgPowerPresent")
                    // console.log("flags " + flags+ " "+dec2bin(flags))
                       i += 2;
     } 
                     if (expandedEnergyPresent ) {
-        //console.log("expandedEnergyPresent")
+        logger(7,"expandedEnergyPresent")
                        // console.log("flags " + flags+ " "+dec2bin(flags))
                           i += 2;
     } 
                         if (heartRatePresent ) {
-       // console.log("heartRatePresent")
+       logger(7,"heartRatePresent")
                        //     console.log("flags " + flags+ " "+dec2bin(flags))
                               i += 2;
     } 
                             if (metabolicEquivalentPresent ) {
-        //console.log("metabolicEquivalentPresent")
+        logger(7,"metabolicEquivalentPresent")
                           //      console.log("flags " + flags+ " "+dec2bin(flags))
                                   i += 2;
     } 
                                 if (elapsedTimePresent ) {
-        //console.log("elapsedTimePresent")
+        logger(7,"elapsedTimePresent")
                                     //console.log("flags " + flags+ " "+dec2bin(flags))
                                       i += 2;
     } 
                                 if (remainingTimePresent ) {
-      //  console.log("remainingTimePresent")
+       logger(7,"remainingTimePresent")
                                 //    console.log("flags " + flags+ " "+dec2bin(flags))
                                       i += 2;
                                     
@@ -217,4 +226,20 @@ const remainingTimePresent       =  ((flags >> 12) & 1) > 0
     
 
     
+}
+function cadenceFromFtmsEvent(event) {
+  const data = event.target.value; // DataView from characteristicvaluechanged
+  const flags = data.getUint16(0, true); // little-endian flags
+  let offset = 2;
+
+  // Bit 0: More Data. If clear, instantaneous speed is included.
+  if ((flags & 0x0001) === 0) offset += 2;
+
+  // Bit 1: Average speed is included.
+  if (flags & 0x0002) offset += 2;
+
+  // Bit 2: Instantaneous cadence is included.
+  if ((flags & 0x0004) === 0) return null;
+
+  return data.getUint16(offset, true) * 0.5; // rpm
 }

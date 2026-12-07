@@ -1,6 +1,6 @@
-import {printCSC} from './csc.js';
+import {printCSC,hasCrankData} from './csc.js';
 import {printRSC} from './rsc.js';
-import {printWatts} from './ftms.js';
+import {printWatts,ftmsPower,ftmsCadence} from './ftms.js';
 import {dec2bin,getGradeColor,calcWind,headwindComponent, bicycleSpeed, sampleWindSpeed, simulateWindDirection, randomNormal} from './util.js';
 import {CalculateVelocity} from './power_v_speed.js';
 import {speedFromPower} from './power_v_speed.js';
@@ -1517,8 +1517,14 @@ function printPM(event) {
   //logger(5,"Power: %.0fW | Cadence: %.0f RPM | Avg: %.0fW | NP: %.0fW | L/R: %.0f / %.0f%n");
   //logger(5,'Power: ${pwr} | Cadence: %.0f RPM | Avg: %.0fW | NP: %.0fW | L/R: %.0f / %.0f%n');
   logger(3,`Power: ${pwr} W, Cadence: ${rpm ?? 'N/A'} RPM APower ${apwr} NP ${NP}`);
+  
+         processPower(pwr);
+     
+    if (!ftmsCadence && !hasCrankData) {
+     processRPM(rpm);
+    }
     
-    
+    /*
   let index = 0;
 
   // Flags (2 bytes, little endian)
@@ -1551,6 +1557,7 @@ function printPM(event) {
   }
 
   logger(3,`Power: ${power} W, Cadence: ${cadence ?? 'N/A'} RPM`);
+  */
 }
 
 // Store previous values to compute cadence
@@ -1671,6 +1678,7 @@ export function initializeRoute() {
 
 /*************** Process rpm ******************/
 export async function processRPM(rpm) {
+   
     currentRpm = rpm;
     document.getElementById("rpm").innerHTML = rpm.toFixed(0);
     if (appStart && rpm >0) { //ignore coasting rpm
