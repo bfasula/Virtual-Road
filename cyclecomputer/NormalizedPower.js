@@ -110,7 +110,9 @@ function estimateFtp(powerWatts, sampleIntervalSeconds) {
   if (powerWatts.length < windowSize) {
     console.log("pWatts length " + powerWatts.length);
     console.log("windowsize " + windowSize);
-    throw new RangeError("Need at least 20 minutes of power data.");
+    //throw new RangeError("Need at least 20 minutes of power data.");
+    console.log("Need at least 20 minutes of power data.");
+      return 0;
   }
 
   let windowSum = 0;

@@ -47,6 +47,8 @@ let bUseWindRecalculate = false;
 //var windvelocity = 10.0; //mph
 var windDirection = 0.0; // from North
 let bUseShortcut = true;
+var PowerMeterNP=-1;
+var PowerMeterAveWatts=-1;
 
 const modal = document.getElementById("modal");
 const openBtn = document.getElementById("openPicker");
@@ -1517,12 +1519,13 @@ function printPM(event) {
   //logger(5,"Power: %.0fW | Cadence: %.0f RPM | Avg: %.0fW | NP: %.0fW | L/R: %.0f / %.0f%n");
   //logger(5,'Power: ${pwr} | Cadence: %.0f RPM | Avg: %.0fW | NP: %.0fW | L/R: %.0f / %.0f%n');
   logger(3,`Power: ${pwr} W, Cadence: ${rpm ?? 'N/A'} RPM APower ${apwr} NP ${NP}`);
-  
-         processPower(pwr);
+  PowerMeterNP=NP;
+  PowerMeterAveWatts=apwr;
+  processPower(pwr);
      
-    if (!ftmsCadence && !hasCrankData) {
-     processRPM(rpm);
-    }
+  if ((blePowerMeterProcessor.getLastCrankRevs() >= 0 ) && !hasCrankData) { // favor crank sensor, then power meter
+    processRPM(rpm);
+  }
     
     /*
   let index = 0;
@@ -1764,7 +1767,7 @@ export async function processPower(power) {
             logger(3,"route ended");
             logger(3,gpsIndex + " Lat " + p1.lat);
             gpsArray[gpsIndex++] = p1;
-            startTimer(); //????????????????
+            startTimer(); //Stop Route????????????????
             lastRouteSeconds = totalSeconds;
             lastRouteDistance = totalDistance;
             initialDistance = 0;
@@ -1777,7 +1780,7 @@ export async function processPower(power) {
                 }
             
             } else {
-                startTimer();
+                startTimer(); // Keep going if a looped route
             }
 
             return;
@@ -2393,7 +2396,11 @@ function saveData() {
         ",TSS," +
         Number(normalizedPower.calcTSS(totalSeconds)).toFixed(0) +
         ",FTP," +
-        Number(newftp).toFixed(0);
+        Number(newftp).toFixed(0) +
+        ",PwrNP," +
+        Number(PowerMeterNP).toFixed(0) +
+        ",Pwr ave watts," +
+        Number(PowerMeterAveWatts).toFixed(0) ;
 
     let data = new Blob([text], {
         type: "text/plain",
