@@ -1,22 +1,12 @@
 let zoom=15;
+var vectorSource;
 export function updateMapSize() {
     map.updateSize();
     }
 export function updateMapOL(gpxDataString) {
      // Initialize the map
      if (map === undefined) {
-        map = new ol.Map({
-            target: 'map',
-            layers: [
-                new ol.layer.Tile({
-                    source: new ol.source.OSM() // OpenStreetMap as the base layer
-                })
-            ],
-            view: new ol.View({
-                center: ol.proj.fromLonLat([-0.1, 51.515]), // Center of the map (longitude, latitude)
-                zoom: 12 // Initial zoom level
-            })
-        });
+        initializeMap();
     }
         // Parse the GPX data string into features
         const gpxFormat = new ol.format.GPX();
@@ -24,12 +14,14 @@ export function updateMapOL(gpxDataString) {
             dataProjection: 'EPSG:4326', // GPX data is typically in WGS84 (EPSG:4326)
             featureProjection: 'EPSG:3857' // OpenLayers uses Web Mercator (EPSG:3857) for display
         });
-
+        if (vectorSource !== undefined) {
+            vectorSource.clear();
+        }
         // Create a vector source and layer for the GPX data
-        const vectorSource = new ol.source.Vector({
+        vectorSource = new ol.source.Vector({
             features: features
         });
-
+       
         const vectorLayer = new ol.layer.Vector({
             source: vectorSource,
             style: new ol.style.Style({
@@ -58,7 +50,20 @@ export function updateMapOL(gpxDataString) {
 });
     
 }
-
+export function initializeMap() {
+      map = new ol.Map({
+            target: 'map',
+            layers: [
+                new ol.layer.Tile({
+                    source: new ol.source.OSM() // OpenStreetMap as the base layer
+                })
+            ],
+            view: new ol.View({
+                center: ol.proj.fromLonLat([-0.1, 51.515]), // Center of the map (longitude, latitude)
+                zoom: 12 // Initial zoom level
+            })
+        });
+    }
 
 export function updateMarkerOL(lat, lon) {
     // Add a marker at a specific latitude and longitude

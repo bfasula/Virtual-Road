@@ -15,6 +15,7 @@ import {NormalizedPower} from './NormalizedPower.js';
 import {updateMarkerOL,incMapZoom,decMapZoom,updateMapSize} from './minimap.js';
 import { TrainerPhysics} from './TrainerPhysics.js';
 import {BlePowerMeterProcessor} from './BlePowerMeterProcessor.js';
+
 //import {sendData} from './senddata.js';
 
 export function modifyTrainerConnected( value ) { trainerConnected = value; }
@@ -386,7 +387,13 @@ document.addEventListener('keydown', function(event) {
      skipWorkoutInterval();  //skip the workout interal
     }
     else if(event.keyCode == 82) { // letter r
+        if (event.shiftKey) {
+            if (confirm("Reset Data?") == true) {
+                    resetData();
+                } 
+            } else {
         connectRPM();  // cadence
+            }
     }
     else if(event.keyCode == 67) { // letter c
           if (event.shiftKey) {
@@ -498,8 +505,7 @@ let lastVgear=0;
 export var bWorkout=false;
 let workoutIndex=-1;
 let workoutTime=0;
-let totalRPM=0;
-let totalRPMPts=0;
+
 let ERGMode=false;
 let bUseVirtualWatts=false;
 let virtualPower=100.0;
@@ -993,6 +999,8 @@ let lbs2kg = 2.204623;
 let mps2mph = 2.236936;
 let mps2kph = 3.6;
 let miles2meters = 1609.344;
+let totalRPM=0;
+let totalRPMPts=0;
 let totalHR = 0
 let totalHRPts = 0
 let totalPMWatts = 0
@@ -1664,8 +1672,11 @@ export function initializeRoute() {
     gpsArray[gpsIndex++] = p1;
     */
     if (gpsIndex > 0) {
-        saveGPS();
-    }
+        if (confirm("Do you want to save the Ride?") == true) {
+                    saveData();
+                    resetData();
+        }
+       }
     lastRouteDistance = totalDistance;
     lastRouteSeconds = totalSeconds;
     grade = 0.0;
@@ -1705,7 +1716,7 @@ export async function processPower(power) {
     // gpsTimeArray = Array(gpxArray.length);
     
     /*********** Perform initialization first time through ****************/
-    if (gpsArray === undefined) {  
+    if (gpsArray === undefined || gpxArray.length == 0) {  
         logger(5,"gpsArray undefined");
         //gpsIndex=0;
         gpsArray = Array(gpxArray.length * 10); // for upto 10 laps
@@ -1726,9 +1737,12 @@ export async function processPower(power) {
 
     if (appStart) {
         normalizedPower.addPower(power);
+        
         totalPMWatts += power;
         totalPMWattsPts++;
         let aWatts = totalPMWatts / totalPMWattsPts;
+    
+        //let aWatts = normalizedPower.getAvgPower();
         document.getElementById("avewatts").innerHTML = aWatts.toFixed(0);
         let pcalories = (aWatts * totalSeconds) / 4.18 / 0.24 / 1000.0;
         document.getElementById("pcal").innerHTML = pcalories.toFixed(0);
@@ -2124,7 +2138,7 @@ function initStartLoc() {
 }
 
 export function addGPSPoint(len, lat, lon, ele, secs, grade, distance, mps, gpsTime1) {
-    if (gpsArray === undefined) {
+    if (gpsArray === undefined || gpsArray.length == 0) {
         gpsArray = Array(len);
     }
     let smoothEle = 0;
@@ -2149,6 +2163,10 @@ export function startTimer() {
 
     if (!trainerConnected && heartRate == 0) {
         alert("Connect a trainer, power meter, heart rate monitor or check VP (Virtual Power)");
+        return;
+    }
+     if (gpxArray === undefined || gpxArray.length == 0) {
+        alert("Select a ride or gpx file");
         return;
     }
     if (!appStarted) {
@@ -2837,6 +2855,62 @@ function showVGear() {
     document.getElementById("table1").rows[1].cells[10].style.display = "table-cell";
     document.getElementById("virtualgear").style.display = "block";
     document.getElementById("vgearlbl").style.display = "block";
+}
+function resetData() {
+    logger(5,"reset data");
+    totalRPM=0;
+    totalRPMPts=0;
+    totalHR = 0
+    totalHRPts = 0
+    totalPMWatts = 0
+    totalPMWattsPts = 0
+    totalSpeed = 0
+    totalSpeedPts = 0
+    totalMphPts = 0
+    totalMph = 0
+    totalVelocityPts = 0
+    totalVelocity = 0
+    totalDistance = 0
+    lastRouteDistance = 0;
+    lastRouteSeconds = 0;
+    totalMSeconds = 0;
+    totalWindPts = 0;
+    totalSeconds = 0;
+    lapCounter = 0;
+    vgear = 0;
+    trainerDifficulty = Number(localStorage.getItem(".trainerDifficulty"));
+    document.getElementById("trdiff").innerHTML = trainerDifficulty;
+    vgear = 0 ;
+    document.getElementById("vgear").innerHTML = vgear;
+    
+    if (gpsArray !== undefined) {gpsArray.length=0;}
+    if (gpxArray !== undefined) {gpxArray.length=0;}
+    lastRouteDistance = totalDistance;
+    lastRouteSeconds = totalSeconds;
+    grade = 0.0;
+    elevation = 0.0;
+
+    mph = 0;
+    totalDistance = 0;
+  
+    gpsIndex = 0;
+    beginTime = Date.now();
+    document.getElementById("timelbl").innerHTML = "00:00";
+
+        document.getElementById('hr').innerHTML = 0;
+        document.getElementById('avehr').innerHTML = 0;
+        document.getElementById('hrcal').innerHTML = 0;
+        document.getElementById("rpm").innerHTML = 0;
+        document.getElementById("averpm").innerHTML = 0;
+        document.getElementById("watts").innerHTML = 0;
+        document.getElementById("avewatts").innerHTML = 0;
+        document.getElementById("pcal").innerHTML = 0;
+        document.getElementById("grade").innerHTML = 0;
+        document.getElementById("avespeed").innerHTML = 0;
+        document.getElementById("distance").innerHTML = totalDistance.toFixed(2);        
+        document.getElementById("windlbl").innerHTML = ""       
+        document.getElementById("speed").innerHTML = 0;
+ 
 }
 
 
