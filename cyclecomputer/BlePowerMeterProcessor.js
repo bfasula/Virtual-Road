@@ -164,6 +164,10 @@ export class BlePowerMeterProcessor {
         return this.hasBalanceData;
     }
 
+    getLastCrankRevs() {
+        return this.lastCrankRevs;
+    }
+
     reset() {
         this.powerHistory = [];
         this.power30sRolling = [];
