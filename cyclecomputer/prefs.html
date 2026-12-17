@@ -14,9 +14,12 @@
     <td>
         <label>
         <input type="checkbox" id="saveUseMetric"><b> Use Metric</b>
-    </label>
+    </label><br>
          <label>
         <input type="checkbox" id="saveUseSmoothGrade"><b> Use Smooth Grade</b>
+    </label><br>
+          <label>
+        <input type="checkbox" id="saveUse3SecPower"><b> Use 3Sec Power</b>
     </label>
         </td></tr>
     <tr>
@@ -61,7 +64,7 @@
                                 
                                 <tr>
     <td> <h2 class="userWindSpeed">windSpeed:</h2></td>
-                 <td>           <input type="text" class="windSpeed" placeholder="Enter Wind Speed(mph) here"/>
+                 <td>           <input type="text" class="windSpeed" placeholder="Enter Wind Speed(mph),Direction here"/>
   <button style="background-color: blue; color: white;" class="saveWindSpeedBtn">Save Wind Speed</button></td>
                                     
                                       <tr>
@@ -120,6 +123,16 @@
         // Save state when checkbox is clicked
         checkbox2.addEventListener('change', () => {
             localStorage.setItem('checkboxSmoothGrade', checkbox2.checked);
+        });
+
+           const checkbox3 = document.getElementById('saveUse3SecPower');
+
+        // Load saved state on page load
+        checkbox3.checked = localStorage.getItem('checkbox3SecPower') === 'true';
+
+        // Save state when checkbox is clicked
+        checkbox3.addEventListener('change', () => {
+            localStorage.setItem('checkbox3SecPower', checkbox3.checked);
         });
 
 const userWeightText = document.querySelector('.userWeight');

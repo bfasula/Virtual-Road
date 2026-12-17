@@ -37,6 +37,7 @@ window.onbeforeunload = function () {
     return "Do you really want to close?";
 };
 
+let bUse3SecPower = false;
 let trainerPhysics = new TrainerPhysics();
 let blePowerMeterProcessor = new BlePowerMeterProcessor();
 let lastMilliSeconds = 0;
@@ -354,7 +355,8 @@ document.addEventListener('keydown', function(event) {
     }
     else if(event.keyCode == 80) { // letter p
          if (event.shiftKey) {
-             toggleZeroRPMZeroPower();
+             //toggleZeroRPMZeroPower();
+             toggle3SecPower();
              } else {
        connectPM();
               }
@@ -530,7 +532,9 @@ let nextGrade = 0.0;
 const SERVICES = [0x1826, 0x180d, 0x1816, 0x1818];
 const devices = new Map();
  const resizeObserver = new ResizeObserver(() => {
+  if (map !== undefined) {
   requestAnimationFrame(() => map.updateSize());
+      }
 });
 
 resizeObserver.observe(document.getElementById("mapWindow"));
@@ -776,6 +780,8 @@ let bUseSmoothGrade = localStorage.getItem("checkboxSmoothGrade");
 logger(3,"Use Smooth Grade " + bUseSmoothGrade);
 let bUseZeroRPMWatts = localStorage.getItem("checkboxZeroRPMWatts");
 logger(3,"Use RPM 0 Watts 0 " + bUseZeroRPMWatts);
+bUse3SecPower = localStorage.getItem("checkbox3SecPower");
+logger(3,"Use 3Sec Power " + bUse3SecPower);
 
 if (bUseMetric === "false") {
     logger(3,"bUseMetric1=false"); //correct
@@ -1727,20 +1733,26 @@ export async function processPower(power) {
        
    
     }
-
-
-    document.getElementById("watts").innerHTML = power;
-    document.getElementById("watts").style.backgroundColor = powerColor(power);
+    normalizedPower.addPower(power);
+    if (bUse3SecPower && normalizedPower.get3SecPower() > 0) {
+        document.getElementById("watts").innerHTML = normalizedPower.get3SecPower();
+        document.getElementById("watts").style.backgroundColor = powerColor(normalizedPower.get3SecPower());
+    } else {
+        document.getElementById("watts").innerHTML = power;
+        document.getElementById("watts").style.backgroundColor = powerColor(power);
+    }
+    logger(5,"Power " + power + " 3SecPower " + normalizedPower.get3SecPower());
     //document.getElementById('twatts').style.opacity=0.5;
     document.getElementById("vgear").innerHTML = vgear;
     // logger(5,power);
 
     if (appStart) {
-        normalizedPower.addPower(power);
+       
         
         totalPMWatts += power;
         totalPMWattsPts++;
         let aWatts = totalPMWatts / totalPMWattsPts;
+       
     
         //let aWatts = normalizedPower.getAvgPower();
         document.getElementById("avewatts").innerHTML = aWatts.toFixed(0);
@@ -2763,6 +2775,15 @@ function toggleZeroRPMZeroPower() {
     } else {
         bZeroRPMZeroPower = true;
         logger(3,"bZeroRPMZeroPower on");
+    }
+}
+function toggle3SecPower() {
+    if (bUse3SecPower) {
+        bUse3SecPower = false;
+        logger(3,"bUse3SecPower off");
+    } else {
+        bUse3SecPower = true;
+        logger(3,"bUse3SecPower on");
     }
 }
 function toggleWind() {

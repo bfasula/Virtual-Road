@@ -37,7 +37,7 @@ IF is calculated by taking a ratio of your NP to your threshold power. If your F
 export class NormalizedPower{
   constructor(ftp) {
     
-   
+    console.log("NormalizedPower "+ftp);
     this.pArray = [];
     this.powerArray = [];
     this.pIndex=0;
@@ -51,11 +51,16 @@ export class NormalizedPower{
     this.ftp=ftp;
     this.intensityFactor=0;
     this.tss=0;
+    this.power3History = [];        // for 3 sec average power
+    this.avg3SecPower = -1;
   }
     
   addPower(power) {
    //console.log("addPower "+power+ " pIndex "+this.pIndex);
     //  console.log("PowerFTP "+this.ftp);
+    this.update3SecPower(power);
+    this.totalP+=power;
+    this.totalPPts++;
     this.pArray[this.pIndex++]=power;
     this.powerArray[this.powerIndex++]=power;
     if (this.pIndex == 30) {
@@ -83,9 +88,36 @@ export class NormalizedPower{
     calcFTP() {
         return estimateFtp(this.powerArray,1);
         }
+    getAvgPower() {
+    if (totalPPts > 0) {
+        return (this.totalP/this.totalPPts).toFixed(0);
+        }
+    else {
+        return 0;
+        }
+    }
+    get3SecPower() {
+        //return this.avg3SecPower;
+        return (this.power3History.reduce((a, b) => a + b, 0) / this.power3History.length).toFixed(0);
+    }
+    update3SecPower(power) {
+    // Keep history for 3 second power power3History
+        this.power3History.push(power);
+        if (this.power3History.length > 3) {
+            this.power3History.shift();
+        }
+
+        // Average Power
+        //this.avg3SecPower = this.power3History.reduce((a, b) => a + b, 0) / this.power3History.length;
+     // console.log("3secpower "+this.avg3SecPower + " len " +this.power3History.length);
+    }
     
    
 }
+
+
+
+
 function   nthRoot(x, n) {
   if(x < 0 && n%2 != 1) return NaN; // Not well defined
   return (x < 0 ? -1 : 1) * Math.pow(Math.abs(x), 1/n);

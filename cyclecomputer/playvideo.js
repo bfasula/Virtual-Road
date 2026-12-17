@@ -102,6 +102,7 @@ export function openFullscreen() {
 }
 export function playVideo() {
     //myVideo.innerHTML = "TBLoop.MP4"
+    logger(3,"youtube videoid " + youtubeVideoId);
     logger(5, "***Starting video");
     myVideo.muted = true;
     //myVideo.volume=0;
@@ -176,8 +177,8 @@ export function seekVideo(gpxseconds, syncSeconds) {
         syncsGreater++;
     }
     diff = Math.abs(diff);
-    // logger(5,"**********seekVideo:gpxsec " + gpxseconds + " video time " + myVideo.currentTime + "youtube time "+youtubePlayer.getCurrentTime()+ " diff " + diff
-    //           +"syncs< "+syncsLess + " syncs> "+syncsGreater);
+     logger(5,"**********seekVideo:gpxsec " + gpxseconds + " video time " + myVideo.currentTime + "youtube time "+youtubePlayer.getCurrentTime()+ " diff " + diff
+             +"syncs< "+syncsLess + " syncs> "+syncsGreater);
     if (diff > syncSeconds) {
         if (youtubeVideoId == null) {
             myVideo.currentTime = gpxseconds;
@@ -225,8 +226,9 @@ export function onYouTubeIframeAPIReady2(id) {
 function resizePlayer() {
     const width = window.innerWidth;
     const height = width * 9 / 16;
-
-    youtubePlayer.setSize(width, height);
+    if (youtubePlayer !== undefined && youtubePlayer != null) {
+        youtubePlayer.setSize(width, height);
+    }
 }
 
 window.addEventListener('resize', resizePlayer);
