@@ -6,7 +6,7 @@
   <title>Cyclecomputer</title>
 </head>
 <body>
-    
+    <font size="1" face="Courier New" >
     <table id="table1" border="1" style="width: 1200px; margin-left: auto; margin-right: auto;">
    
 <tbody>
@@ -46,17 +46,24 @@
     <td> <h2 class="userpauseSpeed">pauseSpeed:</h2></td>
      <td>                  <input type="text" class="pauseSpeed" placeholder="Enter Pause Speed here"/>
   <button style="background-color: blue; color: white;" class="savePSBtn">Save Pause Speed(mph)</button></td>
+
                     
                     <tr>
     <td> <h2 class="usermaxHR">maxHR:</h2></td>
         <td>                  <input type="text" class="maxHR" placeholder="Enter Max HR here"/>
   <button style="background-color: blue; color: white;" class="saveMaxHRBtn">Save Max HR</button></td>
                         
-                        <!--tr-->
+                     
     <td> <h2 class="userminHR">minHR:</h2></td>
-              <td>                <input type="text" class="minHR" placeholder="Enter Min HR here"/>
-  <button style="background-color: blue; color: white;" class="saveMinHRBtn">Save Min HR</button></td>
-                            
+              <td>                <input type="text" class="minHR" placeholder="Enter Rest HR here"/>
+    <button style="background-color: blue; color: white;" class="saveMinHRBtn">Save Rest HR</button></td>
+                        
+                   <td> <h2 class="usertargetHR">targetHR:</h2></td>
+              <td>                <input type="text" class="targetHR" placeholder="Enter Target HR here"/>
+  <button style="background-color: blue; color: white;" class="saveTargetHRBtn">Save Target HR</button></td>
+
+
+                        
                             <tr>
     <td> <h2 class="userpowerFTP">powerFTP:</h2></td>
                   <td>                 <input type="text" class="powerFTP" placeholder="Enter Power FTP here"/>
@@ -142,6 +149,7 @@ const userPauseSpeedText = document.querySelector('.userpauseSpeed');
 const userSyncSecondsText = document.querySelector('.usersyncSeconds');
           const userMaxHRText = document.querySelector('.usermaxHR');
           const userMinHRText = document.querySelector('.userminHR');
+           const userTargetHRText = document.querySelector('.usertargetHR');
           const userPowerFTPText = document.querySelector('.userpowerFTP');
           const userWindSpeedText = document.querySelector('.userWindSpeed');
           const userCoefficientRRText = document.querySelector('.userCoefficientRR');
@@ -159,6 +167,7 @@ const saveTDButton = document.querySelector('.saveTDBtn');
 const savePSButton = document.querySelector('.savePSBtn');
            const saveMaxHRButton = document.querySelector('.saveMaxHRBtn');
 const saveMinHRButton = document.querySelector('.saveMinHRBtn');
+          const saveTargetHRButton = document.querySelector('.saveTargetHRBtn');
            const savePowerFTPButton = document.querySelector('.savePowerFTPBtn');
            const saveWindSpeedButton = document.querySelector('.saveWindSpeedBtn');
            const saveCoefficientRRButton = document.querySelector('.saveCoefficientRRBtn');
@@ -209,8 +218,13 @@ const saveMinHRButton = document.querySelector('.saveMinHRBtn');
 });
                           saveMinHRButton.addEventListener('click', () => {
   const minHR = document.querySelector('.minHR').value;
-  userMinHRText.textContent =  "Min HR: "+minHR;
+  userMinHRText.textContent =  "Rest HR: "+minHR;
   localStorage.setItem('.minHR', minHR);
+});
+           saveTargetHRButton.addEventListener('click', () => {
+  const targetHR = document.querySelector('.targetHR').value;
+  userTargetHRText.textContent =  "Target HR: "+targetHR;
+  localStorage.setItem('.targetHR', targetHR);
 });
                           savePowerFTPButton.addEventListener('click', () => {
   const powerFTP = document.querySelector('.powerFTP').value;
@@ -325,9 +339,9 @@ const saveMinHRButton = document.querySelector('.saveMinHRBtn');
   const minHRFromLocalStorage = localStorage.getItem('.minHR');
 
   if (minHRFromLocalStorage) {
-    userMinHRText.textContent = "Min HR: "+minHRFromLocalStorage;
+    userMinHRText.textContent = "Rest HR: "+minHRFromLocalStorage;
   } else {
-    userMinHRText.textContent = 'No Min HR data in local storage';
+    userMinHRText.textContent = 'No Rest HR data in local storage';
   }
 }
               function displaymaxHR() {
@@ -338,7 +352,19 @@ const saveMinHRButton = document.querySelector('.saveMinHRBtn');
   } else {
     userMaxHRText.textContent = 'No Max HR data in local storage';
   }
-}    function displaypowerFTP() {
+} 
+
+                    function displaytargetHR() {
+  const targetHRFromLocalStorage = localStorage.getItem('.targetHR');
+
+  if (targetHRFromLocalStorage) {
+    userTargetHRText.textContent = "Target HR: "+targetHRFromLocalStorage;
+  } else {
+    userTargetHRText.textContent = 'No Target HR data in local storage';
+  }
+} 
+          
+          function displaypowerFTP() {
   const powerFTPFromLocalStorage = localStorage.getItem('.powerFTP');
 
   if (powerFTPFromLocalStorage) {
@@ -433,6 +459,7 @@ const saveMinHRButton = document.querySelector('.saveMinHRBtn');
           displayPS();
            displayminHR();
            displaymaxHR();
+          displaytargetHR();
            displaypowerFTP();
           displayWindSpeed();
           displayCoefficientRR();

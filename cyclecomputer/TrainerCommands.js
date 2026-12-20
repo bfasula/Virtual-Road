@@ -1,22 +1,22 @@
 import {logger} from './cyclecomputer.js';
 export class TrainerCommands {
-    constructor(treadmillControl) {
-        this.treadmillControl = treadmillControl;
+    constructor(trainerControl) {
+        this.trainerControl = trainerControl;
     }
 
     async requestControl() {
         const data = new Uint8Array([0]);
-        await this.treadmillControl.sendCommand(data);
+        await this.trainerControl.sendCommand(data);
     }
 
     async start() {
         const data = new Uint8Array([7]);
-        await this.treadmillControl.sendCommand(data);
+        await this.trainerControl.sendCommand(data);
     }
 
     async stop() {
         const data = new Uint8Array([8, 1]);
-        await this.treadmillControl.sendCommand(data);
+        await this.trainerControl.sendCommand(data);
     }
 
     async setSpeed(value) {
@@ -28,42 +28,44 @@ export class TrainerCommands {
         const uint16Value = value * 100; 
         view.setUint8(0, uint8Value);
         view.setUint16(1, uint16Value, true); // true für Little Endian
-        await this.treadmillControl.sendCommand(buffer);
+        await this.trainerControl.sendCommand(buffer);
     }
+    
+async getSupportedResistanceRange() {
+  // Call this from a user action, such as a button click.
+    /*
+  const device = await navigator.bluetooth.requestDevice({
+    filters: [{ services: [0x1826] }],
+  });
 
-    async getSupportedSpeedRange() {
-        try {
-            const value = await supportedSpeedRangeCharacteristic.readValue();
+  const server = await device.gatt.connect();
+  const service = await server.getPrimaryService(0x1826);
+  const characteristic = await service.getCharacteristic(0x2ad6);
+  */
+  const value = await this.trainerControl.supportedResistanceRangeCharacteristic.readValue();
 
-            return {
-                min: value.getUint16(0, true) / 100,
-                max: value.getUint16(2, true) / 100,
-                minIncrement: value.getUint16(4, true) / 100
-            };
+  if (value.byteLength !== 6) {
+    throw new Error(`Expected 6 bytes; received ${value.byteLength}`);
+  }
 
-        } catch (error) {
-            console.error('TrainerCommands:Error reading supported speed range', error);
-        }
-    }
+  return {
+    min: value.getInt16(0, true) / 10,
+    max: value.getInt16(2, true) / 10,
+    increment: value.getUint16(4, true) / 10,
+  };
+}
+/*
+getResistanceRange()
+  .then(range => console.log(range))
+  .catch(error => console.error("Could not read resistance range:", error));
+*/
 
-    async getSupportedInclinationRange() {
-        try {
-            const value = await supportedInclinationRangeCharacteristic.readValue();
-
-            return {
-                min: value.getUint16(0, true) / 100,
-                max: value.getUint16(2, true) / 100,
-                minIncrement: value.getUint16(4, true) / 100
-            };
-        } catch (error) {
-            console.error('TrainerCommands:Error reading supported gradient range', error);
-        }
-    }
+   
     
 async  sendSimulation(gradePercent, windSpeedMps, coefficientRR, coefficientWR) {
     //console.log("TrainerCommands:sendSimulation grade="+ gradient);
     /*
-    if (!this.treadmillControl.smartTrainerConnected) {
+    if (!this.trainerControl.smartTrainerConnected) {
         alert("Connect a trainer or power meter")
         return
     }
@@ -131,7 +133,7 @@ logger(7,"TrainerCommands:sendSimulation Grade "+ gradePercent + ",WS " + windSp
     try {
  
         
-       await this.treadmillControl.sendCommand(view); ;
+       await this.trainerControl.sendCommand(view); ;
     } catch (error) {
         console.error('TrainerCommands:send Command', error);
     }
@@ -158,7 +160,7 @@ async sendTargetPower(power) {
     try {
        
         
-       await this.treadmillControl.sendCommand(view); ;
+       await this.trainerControl.sendCommand(view); ;
     } catch (error) {
         console.error('TrainerCommands:send Command', error);
     }
@@ -172,9 +174,23 @@ async  setInclination(inc) {
     view.setInt16(1, (inc * 10), true);
     try {
         
-       await this.treadmillControl.sendCommand(view); ;
+       await this.trainerControl.sendCommand(view); ;
     } catch (error) {
         console.error('TrainerCommands:setInclination', error);
+    }
+}
+async  setResistance(inc) {
+    logger(7,"TrainerCommands:setResistance "+inc);
+   
+    const buffer = new ArrayBuffer(3);
+    const view = new DataView(buffer);
+    view.setUint8(0, 0x4);
+    view.setUint8(1, (inc * 10), true);
+    try {
+        
+       await this.trainerControl.sendCommand(view); ;
+    } catch (error) {
+        console.error('TrainerCommands:setResistance', error);
     }
 }
 }

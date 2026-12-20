@@ -20,8 +20,8 @@ export class TrainerControl {
         this.service = null;
 
 
-        this.supportedSpeedRangeCharacteristic = null;
-        this.supportedInclinationRangeCharacteristic = null;
+      
+        this.supportedResistanceRangeCharacteristic = null;
         this.currentSpeed = 0;
         this.heartRates = [];
 
@@ -70,7 +70,9 @@ export class TrainerControl {
 	    console.log("TrainerControl: start notification");
         await this.trainerDataCharacteristic.startNotifications();
         this.trainerDataCharacteristic.addEventListener('characteristicvaluechanged', this.handleNotifications.bind(this));
- 	
+ 	  this.supportedResistanceRangeCharacteristic = await this.service.getCharacteristic(0x2ad6);
+  //   this.supportedSpeedRangeCharacteristic = await this.service.getCharacteristic(0x2ad4);
+  //   this.supportedInclinationRangeCharacteristic = await this.service.getCharacteristic(0x2ad5);
        
   	
     }
@@ -99,7 +101,10 @@ export class TrainerControl {
 	    console.log("TrainerControl: start notification");
         await this.trainerDataCharacteristic.startNotifications();
         this.trainerDataCharacteristic.addEventListener('characteristicvaluechanged', this.handleNotifications.bind(this));
- 	
+     
+ 	  this.supportedResistanceRangeCharacteristic = await this.service.getCharacteristic(0x2ad6);
+    // this.supportedSpeedRangeCharacteristic = await this.service.getCharacteristic(0x2ad4);
+    // this.supportedInclinationRangeCharacteristic = await this.service.getCharacteristic(0x2ad5);
        
   	
     }
