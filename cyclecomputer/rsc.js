@@ -207,6 +207,7 @@ export function printRSC(event) {
 }
 
 function mph2minpermile(mph) {
+    logger(5,"mph "+mph);
   
     if (mph <= 0) { return "00:00";}
     const minutesPerMile = 60 / mph;

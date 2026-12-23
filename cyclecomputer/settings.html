@@ -1,0 +1,557 @@
+<h1 style="text-align: center;">Settings</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cyclecomputer</title>
+</head>
+<body>
+    <font size="1" face="Courier New" >
+    <table id="table1" border="1" style="width: 1200px; margin-left: auto; margin-right: auto;">
+   
+<tbody>
+     <tr>
+    <td colspan=2>
+        <label><input type="checkbox" id="saveUseMetric"><b> Use Metric</b></label><br>
+        <label><input type="checkbox" id="saveUseSmoothGrade"><b> Use Smooth Grade</b></label><br>
+        <label><input type="checkbox" id="saveUse3SecPower"><b> Use 3Sec Power</b></label><br>
+        <label><input type="checkbox" id="saveUseHrPower"><b> HR ERG Power</b></label><br>
+        <label><input type="checkbox" id="saveUseWind"><b> Use Wind</b></label><br>
+        <label><input type="checkbox" id="saveHideHud"><b> Hide Hud</b></label><br>
+        <label><input type="checkbox" id="saveHideMap"><b> Hide Map</b></label><br>
+        <label><input type="checkbox" id="saveHideChart"><b> Hide Chart</b></label><br>
+
+        
+        <p>Autoshift: <span id=".autoshift">None</span></p>
+       
+        <label><input type="radio" name="autoshift" value="off"> Off</label>
+        <label><input type="radio" name="autoshift" value="rpm"> RPM</label>
+        <label><input type="radio" name="autoshift" value="grade"> Grade</label>
+        </td></tr>
+    <tr>
+    <td><h2 class="userWeight">Weight:</h2></td>
+        <td><input type="text" class="weight" placeholder="Enter weight here"/>
+  <button style="background-color: blue; color: white;" class="saveWeightBtn">Save Weight</button></td>
+        
+        <tr>
+    <td><h2 class="userAge">Age:</h2></td>
+             <td><input type="text" class="age" placeholder="Enter age here"/>
+  <button style="background-color: blue; color: white;" class="saveAgeBtn">Save Age</button></td>
+            
+            <tr>
+    <td><h2 class="userTrainerDifficulty">TrainerDifficulty:</h2></td>
+       <td>      <input type="text"  class="trainerdifficulty" placeholder="Enter trainer difficulty here"/>
+  <button style="background-color: blue; color: white;"  class="saveTDBtn">Save Trainer Difficulty</button></td>
+                
+            <tr>
+    <td> <h2 class="usersyncSeconds">syncSeconds:</h2></td>
+     <td>            <input  type="text" class="syncSeconds" placeholder="Enter Sync Seconds here"/>
+  <button style="background-color: blue; color: white;" class="saveSSBtn">Save Sync Seconds</button></td>
+                
+                <tr>
+    <td> <h2 class="userpauseSpeed">pauseSpeed:</h2></td>
+     <td>                  <input type="text" class="pauseSpeed" placeholder="Enter Pause Speed here"/>
+  <button style="background-color: blue; color: white;" class="savePSBtn">Save Pause Speed(mph)</button></td>
+
+                    
+                    <tr>
+    <td> <h2 class="usermaxHR">maxHR:</h2></td>
+        <td>                  <input type="text" class="maxHR" placeholder="Enter Max HR here"/>
+  <button style="background-color: blue; color: white;" class="saveMaxHRBtn">Save Max HR</button></td>
+                        
+                     
+    <td> <h2 class="userminHR">minHR:</h2></td>
+              <td>                <input type="text" class="minHR" placeholder="Enter Rest HR here"/>
+    <button style="background-color: blue; color: white;" class="saveMinHRBtn">Save Rest HR</button></td>
+                        
+                   <td> <h2 class="usertargetHR">targetHR:</h2></td>
+              <td>                <input type="text" class="targetHR" placeholder="Enter Target HR here"/>
+  <button style="background-color: blue; color: white;" class="saveTargetHRBtn">Save Target HR</button></td>
+
+
+                        
+                            <tr>
+    <td> <h2 class="userpowerFTP">powerFTP:</h2></td>
+                  <td>                 <input type="text" class="powerFTP" placeholder="Enter Power FTP here"/>
+  <button style="background-color: blue; color: white;" class="savePowerFTPBtn">Save Power FTP</button></td>
+                                
+                                <tr>
+    <td> <h2 class="userWindSpeed">windSpeed:</h2></td>
+                 <td>           <input type="text" class="windSpeed" placeholder="Enter Wind Speed(mph),Direction here"/>
+  <button style="background-color: blue; color: white;" class="saveWindSpeedBtn">Save Wind Speed</button></td>
+                                    
+                                      <tr>
+                                           <td> <h2 class="userCoefficientRR">coefficientRR:</h2></td>
+                  <td>           <input type="text" class="coefficientRR" placeholder="Enter coefficientRR here"/>
+  <button style="background-color: blue; color: white;" class="savecoefficientRRBtn">Save coefficientRR</button></td>                                        
+                                      <tr>
+                                           <td> <h2 class="userCoefficientWR">coefficientWR:</h2></td>
+                    <td>           <input type="text" class="coefficientWR" placeholder="Enter coefficientWR here"/>
+  <button style="background-color: blue; color: white;" class="savecoefficientWRBtn">Save coefficientWR</button></td>
+</tr>
+                                      <tr>
+                                           <td> <h2 class="userDebugLevel">coefficientWR:</h2></td>
+                    <td>           <input type="text" class="debugLevel" placeholder="Enter Debug Level here"/>
+  <button style="background-color: blue; color: white;" class="saveDebugLevelBtn">Save Debug Level</button></td>
+</tr>
+
+                                     <tr>
+         <td> <h2 class="userMaxRpm">AutoShift Max RPM:</h2></td>
+                  <td>           <input type="text" class="maxRPM" placeholder="Enter Max RPM here"/>
+  <button style="background-color: blue; color: white;" class="saveMaxRPMBtn">Save Max RPM</button></td>                                        
+                                      <!--tr-->
+        <td> <h2 class="userMinRpm">AutoShift Min RPM:</h2></td>
+                  <td>           <input type="text" class="minRPM" placeholder="Enter Min RPM here"/>
+  <button style="background-color: blue; color: white;" class="saveMinRPMBtn">Save Min RPM</button></td>     
+                                       </tr>
+                                           <tr>   
+            <td> <h2 class="userMaxGrade">Max Grade:</h2></td>
+                                        
+                  <td>           <input type="text" class="maxGrade" placeholder="Enter Max Grade here"/>
+  <button style="background-color: blue; color: white;" class="saveMaxGradeBtn">Save Max Grade</button></td>                                        
+                                    
+        <td> <h2 class="userMinGrade">Min Grade:</h2></td>
+                  <td>           <input type="text" class="minGrade" placeholder="Enter Min Grade here"/>
+  <button style="background-color: blue; color: white;" class="saveMinGradeBtn">Save Min Grade</button></td>               
+</tr>
+    
+    </tbody>
+        </table>
+      <script>
+
+           const checkbox = document.getElementById('saveUseMetric');
+
+        // Load saved state on page load
+        checkbox.checked = localStorage.getItem('checkboxState') === 'true';
+
+        // Save state when checkbox is clicked
+        checkbox.addEventListener('change', () => {
+            localStorage.setItem('checkboxState', checkbox.checked);
+        });
+           const checkbox2 = document.getElementById('saveUseSmoothGrade');
+
+        // Load saved state on page load
+        checkbox2.checked = localStorage.getItem('checkboxSmoothGrade') === 'true';
+
+        // Save state when checkbox is clicked
+        checkbox2.addEventListener('change', () => {
+            localStorage.setItem('checkboxSmoothGrade', checkbox2.checked);
+        });
+
+           const checkbox3 = document.getElementById('saveUse3SecPower');
+
+        // Load saved state on page load
+        checkbox3.checked = localStorage.getItem('checkbox3SecPower') === 'true';
+
+        // Save state when checkbox is clicked
+        checkbox3.addEventListener('change', () => {
+            localStorage.setItem('checkbox3SecPower', checkbox3.checked);
+        });
+          
+         const checkbox4 = document.getElementById('saveUseHrPower');
+
+        // Load saved state on page load
+        checkbox4.checked = localStorage.getItem('checkboxHrPower') === 'true';
+
+        // Save state when checkbox is clicked
+        checkbox4.addEventListener('change', () => {
+            localStorage.setItem('checkboxHrPower', checkbox4.checked);
+        });
+
+           const checkbox5 = document.getElementById('saveUseWind');
+
+        // Load saved state on page load
+        checkbox5.checked = localStorage.getItem('checkboxWind') === 'true';
+
+        // Save state when checkbox is clicked
+        checkbox5.addEventListener('change', () => {
+            localStorage.setItem('checkboxWind', checkbox5.checked);
+        });
+
+               const checkbox6 = document.getElementById('saveHideHud');
+
+        // Load saved state on page load
+        checkbox6.checked = localStorage.getItem('checkboxWind') === 'true';
+
+        // Save state when checkbox is clicked
+        checkbox6.addEventListener('change', () => {
+            localStorage.setItem('checkboxHideHud', checkbox6.checked);
+        });
+
+               const checkbox7 = document.getElementById('saveHideMap');
+
+        // Load saved state on page load
+        checkbox7.checked = localStorage.getItem('checkboxHideMap') === 'true';
+
+        // Save state when checkbox is clicked
+        checkbox7.addEventListener('change', () => {
+            localStorage.setItem('checkboxHideMap', checkbox7.checked);
+        });
+
+               const checkbox8 = document.getElementById('saveHideChart');
+
+        // Load saved state on page load
+        checkbox8.checked = localStorage.getItem('checkboxHideChart') === 'true';
+
+        // Save state when checkbox is clicked
+        checkbox8.addEventListener('change', () => {
+            localStorage.setItem('checkboxHideChart', checkbox8.checked);
+        });
+
+
+
+
+          
+  const storageKey = ".autoshift";
+  const radios = document.querySelectorAll('input[name="autoshift"]');
+  const display = document.getElementById(".autoshift");
+
+  function showSelection(value) {
+    display.textContent = value || "None";
+  }
+
+  const savedValue = localStorage.getItem(storageKey);
+  const savedRadio = [...radios].find(radio => radio.value === savedValue);
+
+  if (savedRadio) savedRadio.checked = true;
+  showSelection(savedRadio ? savedRadio.value : "");
+
+  radios.forEach(radio => {
+    radio.addEventListener("change", () => {
+      localStorage.setItem(storageKey, radio.value);
+      showSelection(radio.value);
+    });
+  });
+
+const userWeightText = document.querySelector('.userWeight');
+const userAgeText = document.querySelector('.userAge');
+const userTrainerDifficultyText = document.querySelector('.userTrainerDifficulty');
+const userPauseSpeedText = document.querySelector('.userpauseSpeed');
+const userSyncSecondsText = document.querySelector('.usersyncSeconds');
+          const userMaxHRText = document.querySelector('.usermaxHR');
+          const userMinHRText = document.querySelector('.userminHR');
+           const userTargetHRText = document.querySelector('.usertargetHR');
+          const userPowerFTPText = document.querySelector('.userpowerFTP');
+          const userWindSpeedText = document.querySelector('.userWindSpeed');
+          const userCoefficientRRText = document.querySelector('.userCoefficientRR');
+           const userCoefficientWRText = document.querySelector('.userCoefficientWR');
+           const userDebugLevelText = document.querySelector('.userDebugLevel');
+           const userMaxRPMText = document.querySelector('.userMaxRPM');
+           const userMinRPMText = document.querySelector('.userMinRPM');
+            const userMaxGradeText = document.querySelector('.userMaxGrade');
+           const userMinGradeText = document.querySelector('.userMinGrade');
+          
+const saveAgeButton = document.querySelector('.saveAgeBtn');
+const saveWeightButton = document.querySelector('.saveWeightBtn');
+const saveTDButton = document.querySelector('.saveTDBtn');
+ const saveSSButton = document.querySelector('.saveSSBtn');
+const savePSButton = document.querySelector('.savePSBtn');
+           const saveMaxHRButton = document.querySelector('.saveMaxHRBtn');
+const saveMinHRButton = document.querySelector('.saveMinHRBtn');
+          const saveTargetHRButton = document.querySelector('.saveTargetHRBtn');
+           const savePowerFTPButton = document.querySelector('.savePowerFTPBtn');
+           const saveWindSpeedButton = document.querySelector('.saveWindSpeedBtn');
+           const saveCoefficientRRButton = document.querySelector('.saveCoefficientRRBtn');
+          const saveCoefficientWRButton = document.querySelector('.saveCoefficientWRBtn');
+           const saveDebugLevelButton = document.querySelector('.saveDebugLevelBtn');
+           const saveMaxRPMButton = document.querySelector('.saveMaxRPMBtn');
+          const saveMinRPMButton = document.querySelector('.saveMinRPMBtn');
+             const saveMaxGradeButton = document.querySelector('.saveMaxGradeBtn');
+          const saveMinGradeButton = document.querySelector('.saveMinGradeBtn');
+
+
+          
+
+          
+    saveAgeButton.addEventListener('click', () => {
+  const userAge = document.querySelector('.age').value;
+  userAgeText.textContent = "Age: "+userAge;
+  localStorage.setItem('.age', userAge);
+});
+          
+     
+               saveWeightButton.addEventListener('click', () => {
+  const userWeight = document.querySelector('.weight').value;
+  userWeightText.textContent = "Weight: "+userWeight;
+  localStorage.setItem('.weight', userWeight);
+});
+          
+              saveTDButton.addEventListener('click', () => {
+  const trainerDifficulty = document.querySelector('.trainerDifficulty').value;
+  userTrainerDifficultyText.textContent = "Trainer Difficulty: "+trainerDifficulty+"%";
+  localStorage.setItem('.trainerDifficulty', trainerDifficulty);
+});
+                      saveSSButton.addEventListener('click', () => {
+  const syncSeconds = document.querySelector('.syncSeconds').value;
+  userSyncSecondsText.textContent = "Sync Seconds: "+syncSeconds;
+  localStorage.setItem('.syncSeconds', syncSeconds);
+});
+                      savePSButton.addEventListener('click', () => {
+  const pauseSpeed = document.querySelector('.pauseSpeed').value;
+  userPauseSpeedText.textContent = "Pause Speed: "+pauseSpeed;
+  localStorage.setItem('.pauseSpeed', pauseSpeed);
+});
+
+                saveMaxHRButton.addEventListener('click', () => {
+  const maxHR = document.querySelector('.maxHR').value;
+  userMaxHRText.textContent =  "Max HR: "+maxHR;
+  localStorage.setItem('.maxHR', maxHR);
+});
+                          saveMinHRButton.addEventListener('click', () => {
+  const minHR = document.querySelector('.minHR').value;
+  userMinHRText.textContent =  "Rest HR: "+minHR;
+  localStorage.setItem('.minHR', minHR);
+});
+           saveTargetHRButton.addEventListener('click', () => {
+  const targetHR = document.querySelector('.targetHR').value;
+  userTargetHRText.textContent =  "Target HR: "+targetHR;
+  localStorage.setItem('.targetHR', targetHR);
+});
+                          savePowerFTPButton.addEventListener('click', () => {
+  const powerFTP = document.querySelector('.powerFTP').value;
+  userPowerFTPText.textContent = "Power FTP: "+powerFTP;
+  localStorage.setItem('.powerFTP', powerFTP);
+});
+          
+                          saveWindSpeedButton.addEventListener('click', () => {
+  const windSpeed = document.querySelector('.windSpeed').value;
+  userWindSpeedText.textContent = "Wind Speed: "+windSpeed;
+  localStorage.setItem('.windSpeed', windSpeed);
+});
+
+                                 saveCoefficientRRButton.addEventListener('click', () => {
+  const coefficientRR = document.querySelector('.coefficientRR').value;
+  userCoefficientRRText.textContent = "coefficientRR: "+coefficientRR;
+  localStorage.setItem('.coefficientRR', coefficientRR);
+});
+                                saveCoefficientWRButton.addEventListener('click', () => {
+  const coefficientWR = document.querySelector('.coefficientWR').value;
+  userCoefficientWRText.textContent = "coefficientWR: "+coefficientWR;
+  localStorage.setItem('.coefficientWR', coefficientWR);
+});
+          
+
+                     saveDebugLevelButton.addEventListener('click', () => {
+  const debugLevel = document.querySelector('.debugLevel').value;
+  userDebugLevelText.textContent = "DebugLevel: "+debugLevel;
+  localStorage.setItem('.debugLevel', debugLevel);
+});
+          
+    saveMaxRPMButton.addEventListener('click', () => {
+  const maxRPM = document.querySelector('.maxRPM').value;
+  userMaxRPMText.textContent = "Max RPM: "+maxRPM;
+  localStorage.setItem('.maxRPM', maxRPM);
+});
+
+             saveMinRPMButton.addEventListener('click', () => {
+  const minRPM = document.querySelector('.minRPM').value;
+  userMinRPMText.textContent = "Min RPM: "+minRPM;
+  localStorage.setItem('.minRPM', minRPM);
+});
+
+                   
+    saveMaxGradeButton.addEventListener('click', () => {
+  const maxGrade = document.querySelector('.maxGrade').value;
+  userMaxGradeText.textContent = "Max Grade: "+maxGrade;
+  localStorage.setItem('.maxGrade', maxGrade);
+});
+
+             saveMinGradeButton.addEventListener('click', () => {
+  const minGrade = document.querySelector('.minGrade').value;
+  userMinGradeText.textContent = "Min Grade: "+minGrade;
+  localStorage.setItem('.minGrade', minGrade);
+});
+       
+          
+          
+           function displayUserWeight() {
+  const weightFromLocalStorage = localStorage.getItem('.weight');
+
+  if (weightFromLocalStorage) {
+    userWeightText.textContent = "Weight: "+weightFromLocalStorage;
+  } else {
+    userWeightText.textContent = 'No weight data in local storage';
+  }
+
+}
+
+
+   function displayUserAge() {
+  const ageFromLocalStorage = localStorage.getItem('.age');
+
+  if (ageFromLocalStorage) {
+    userAgeText.textContent = "Age: "+ageFromLocalStorage;
+  } else {
+    userAgeText.textContent = 'No age data in local storage';
+  }
+}
+
+
+     function displayTD() {
+  const TDFromLocalStorage = localStorage.getItem('.trainerDifficulty');
+
+  if (TDFromLocalStorage) {
+    userTrainerDifficultyText.textContent = "Trainer Difficulty: "+TDFromLocalStorage+"%";
+  } else {
+    userTrainerDifficultyText.textContent = 'No trainer difficulty data in local storage';
+  }
+}
+
+     function displaySS() {
+  const SSFromLocalStorage = localStorage.getItem('.syncSeconds');
+
+  if (SSFromLocalStorage) {
+    userSyncSecondsText.textContent = "Sync Seconds: "+SSFromLocalStorage;
+  } else {
+    userSyncSecondsText.textContent = 'No syncSeconds data in local storage';
+  }
+}
+
+     function displayPS() {
+  const PSFromLocalStorage = localStorage.getItem('.pauseSpeed');
+
+  if (PSFromLocalStorage) {
+    userPauseSpeedText.textContent = "Pause Speed: "+PSFromLocalStorage;
+  } else {
+    userPauseSpeedText.textContent = 'No pauseSpeed data in local storage';
+  }
+}
+              function displayminHR() {
+  const minHRFromLocalStorage = localStorage.getItem('.minHR');
+
+  if (minHRFromLocalStorage) {
+    userMinHRText.textContent = "Rest HR: "+minHRFromLocalStorage;
+  } else {
+    userMinHRText.textContent = 'No Rest HR data in local storage';
+  }
+}
+              function displaymaxHR() {
+  const maxHRFromLocalStorage = localStorage.getItem('.maxHR');
+
+  if (maxHRFromLocalStorage) {
+    userMaxHRText.textContent = "Max HR: "+maxHRFromLocalStorage;
+  } else {
+    userMaxHRText.textContent = 'No Max HR data in local storage';
+  }
+} 
+
+                    function displaytargetHR() {
+  const targetHRFromLocalStorage = localStorage.getItem('.targetHR');
+
+  if (targetHRFromLocalStorage) {
+    userTargetHRText.textContent = "Target HR: "+targetHRFromLocalStorage;
+  } else {
+    userTargetHRText.textContent = 'No Target HR data in local storage';
+  }
+} 
+          
+          function displaypowerFTP() {
+  const powerFTPFromLocalStorage = localStorage.getItem('.powerFTP');
+
+  if (powerFTPFromLocalStorage) {
+    userPowerFTPText.textContent = "Power FTP: "+powerFTPFromLocalStorage;
+  } else {
+    userPowerFTPText.textContent = 'No Power FTP  data in local storage';
+  }
+}
+          function displayWindSpeed() {
+  const windSpeedFromLocalStorage = localStorage.getItem('.windSpeed');
+
+  if (windSpeedFromLocalStorage) {
+    userWindSpeedText.textContent = "Wind Speed: "+windSpeedFromLocalStorage;
+  } else {
+    userWindSpeedText.textContent = 'No wind speed data in local storage';
+  }
+}
+
+              function displayCoefficientRR() {
+  const coefficientRRFromLocalStorage = localStorage.getItem('.coefficientRR');
+
+  if (coefficientRRFromLocalStorage) {
+    userCoefficientRRText.textContent = "coefficientRR: "+coefficientRRFromLocalStorage;
+  } else {
+    userCoefficientRRText.textContent = 'No coefficientRR data in local storage';
+  }
+}
+  function displayCoefficientWR() {
+  const coefficientWRFromLocalStorage = localStorage.getItem('.coefficientWR');
+
+  if (coefficientWRFromLocalStorage) {
+    userCoefficientWRText.textContent = "coefficientWR: "+coefficientWRFromLocalStorage;
+  } else {
+    userCoefficientWRText.textContent = 'No coefficientWR data in local storage';
+  }
+}
+          
+
+          function displayDebugLevel() {
+  const debugLevelFromLocalStorage = localStorage.getItem('.debugLevel');
+
+  if (debugLevelFromLocalStorage) {
+    userDebugLevelText.textContent = "Debug Level: "+debugLevelFromLocalStorage;
+  } else {
+    userDebugLevelText.textContent = 'No Debug Level data in local storage';
+  }
+}
+          
+    function displayMaxRPM() {
+  const maxRPMFromLocalStorage = localStorage.getItem('.maxRPM');
+
+  if (maxRPMFromLocalStorage) {
+    userMaxRPMText.textContent = "Max RPM: "+maxRPMFromLocalStorage;
+  } else {
+    userMaxRPMText.textContent = 'No Max RPM data in local storage';
+  }
+}
+            function displayMinRPM() {
+  const minRPMFromLocalStorage = localStorage.getItem('.minRPM');
+
+  if (minRPMFromLocalStorage) {
+    userMinRPMText.textContent = "Min RPM: "+minRPMFromLocalStorage;
+  } else {
+    userMinRPMText.textContent = 'No Min RPM data in local storage';
+  }
+}
+
+             function displayMaxGrade() {
+  const maxGradeFromLocalStorage = localStorage.getItem('.maxGrade');
+
+  if (maxGradeFromLocalStorage) {
+    userMaxGradeText.textContent = "Max Grade: "+maxGradeFromLocalStorage;
+  } else {
+    userMaxGradeText.textContent = 'No Max Grade data in local storage';
+  }
+}
+          
+            function displayMinGrade() {
+  const minGradeFromLocalStorage = localStorage.getItem('.minGrade');
+
+  if (minGradeFromLocalStorage) {
+    userMinGradeText.textContent = "Min Grade: "+minGradeFromLocalStorage;
+  } else {
+    userMinGradeText.textContent = 'No Min Grade data in local storage';
+  }
+}
+
+          displayUserWeight();
+          displayUserAge();
+          displayTD();
+          displaySS();
+          displayPS();
+           displayminHR();
+           displaymaxHR();
+          displaytargetHR();
+           displaypowerFTP();
+          displayWindSpeed();
+          displayCoefficientRR();
+           displayCoefficientWR();
+          displayDebugLevel();
+          displayMaxRPM();
+          displayMinRPM();
+          displayMaxGrade();
+         displayMinGrade();
+</script>
+  
+    <br><br>
+ <!--a style="font-size:small;background-color: blue; color: white;"  href="../index.html">Home</a-->  
+    </body>
