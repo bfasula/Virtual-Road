@@ -33,7 +33,10 @@
         }
     }
 }
-
+function openSettings() {
+  //  window.open("./settings.html", "dataEntry", "width=1450,height=1350");
+     window.open("./settings.html", "dataEntry");
+    }
 </script>
 
 
@@ -448,6 +451,7 @@
          </div>
       </div>
            <button id="button" style="background: rgba(0,0,255, 0.5); color: white;"  onclick="requestFullScreen();" type="button">FS</button> &nbsp;
+          <button id="button" style="background: rgba(0,0,255, 0.5); color: white;"  onclick="openSettings();" type="button">Settings</button> &nbsp;
       <label id="synclbl" for="synclbl"><strong>Sync</strong></label>
       <input  style="background: rgba(255,255,255, 0.5); color: black; width: 20px;" type="text" id="secs2add" class="secs2add" value="0" placeholder="secs2add" title="Add secs to video" maxlength="4" size="2" />&nbsp;
    </center>
