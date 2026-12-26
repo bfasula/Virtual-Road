@@ -330,7 +330,8 @@ export var bUseCalibration = false;
 
 /***************** Shortcut keys **************************/
 document.addEventListener('keydown', function(event) {
-    if (bUseShortcut.valueOf()==="false") { return;}
+    
+    if (!bUseShortcut) { return;}
     if(event.keyCode == 109) { // minus
         minusKey();
     }
@@ -347,7 +348,7 @@ document.addEventListener('keydown', function(event) {
       startTimer();
     }
     else if(event.keyCode == 84) { // letter t
-     if (bUseTrainerPhysics.valueOf()==="true") {
+     if (bUseTrainerPhysics) {
          bUseTrainerPhysics=false;
       } else {
          bUseTrainerPhysics=true;
@@ -440,6 +441,7 @@ document.addEventListener('keydown', function(event) {
         }
     }
     else if(event.keyCode == 65) { // letter a toggle autoshift 
+        logger(3,"autoshift");
         toggleAutoShift();
     }
         else if(event.keyCode == 90) { // letter z
@@ -803,26 +805,27 @@ window.addEventListener("storage", (event) => {
           hideElevationChart();
           break;
       case "checkboxState" :
-          bUseMetric = localStorage.getItem("checkboxState");
+           if (event.newValue.valueOf() === "true") { bUseMetric = true;} else {bUseMetric=false;}
           break;
     case "checkboxSmoothGrade" :
-     bUseSmoothGrade = localStorage.getItem("checkboxSmoothGrade");
+           if (event.newValue.valueOf() === "true") { bUseSmoothGrade = true;} else {bUseSmoothGrade=false;}
         break;
     case "checkboxZeroRPMWatts" :
-    bUseZeroRPMWatts = localStorage.getItem("checkboxZeroRPMWatts");
+           if (event.newValue.valueOf() === "true") { bUseZeroRPMWatts = true;} else {bUseZeroRPMWatts=false;}
         break;
     case "checkbox3SecPower" :
-    bUse3SecPower = localStorage.getItem("checkbox3SecPower");
+           if (event.newValue.valueOf() === "true") { bUse3SecPower = true;} else {bUse3SecPower=false;}
         break;
            case "checkboxWind" :      
-              bUseWind = localStorage.getItem("bUseWind");
+           if (event.newValue.valueOf() === "true") { bUseWind = true;} else {bUseWind=false;}
            logger(1,"checkboxWind:bUseWind on "+bUseWind)
         break;
           case "checkboxHrPower" :
           logger(1,"checkboxHrPower:bUseHRPower on "+bUseHRPower)
-          bUseHRPower=localStorage.getItem("checkboxHrPower");
-          logger(1,"localstorage "+localStorage.getItem("checkboxHrPower"));
-          updateHRPower();
+         if (event.newValue.valueOf() === "true") { bUseHRPower = true;} else {bUseHRPower=false;}
+        logger(1,"checkboxHrPower:bUseHRPower on "+bUseHRPower)
+         updateHRPower();
+         
         break;
     case ".age" :
     riderAge = localStorage.getItem(".age");
@@ -921,11 +924,11 @@ logger(1,"2Use Smooth Grade " + bUseSmoothGrade);
 logger(1,"2Use Wind " + bUseWind);
 logger(1,"2Use 3Sec Power " + bUse3SecPower);
 logger(1,"2Use HR Target " + bUseHRPower);
-if (bUseMetric == null || bUseMetric.valueOf()==="false") {
+if (bUseMetric == null || !bUseMetric) {
     logger(3,"bUseMetric1=false"); //correct
     bMetric = false;
 }
-else if (bUseMetric.valueOf()==="true") {
+else if (bUseMetric) {
     logger(3,"bUseMetric2=true");
     bMetric = true;
       document.getElementById("speedl").innerHTML = "<b>KPH</b>";
@@ -1788,7 +1791,7 @@ function printHeartRate(event) {
     //if (heartRate > maximumHR) {maximumHR = heartRate;}
     document.getElementById('hr').innerHTML = heartRate
      hrColor(heartRate);
-    if (appStart.valueOf()===true) {
+    if (appStart) {
         totalHR += heartRate
         totalHRPts++
         averageHR = (totalHR / totalHRPts)
@@ -1915,7 +1918,7 @@ export async function processRPM(rpm) {
 export async function processPower(power) {
     let distancem = 0;
     nextGrade = 0.0;
-    if (powerMeterConnected.valueOf()===true && bZeroRPMZeroPower.valueOf()===true
+    if (powerMeterConnected&& bZeroRPMZeroPower
         && totalRPMPts > 0 && currentRpm == 0){ // if have cadence sensor and current rpm is zero
         power=0;
     }
@@ -1956,7 +1959,7 @@ export async function processPower(power) {
   
     }
     normalizedPower.addPower(power);
-    if (bUse3SecPower.valueOf()===true && normalizedPower.get3SecPower() > 0) {
+    if (bUse3SecPower && normalizedPower.get3SecPower() > 0) {
         document.getElementById("watts").innerHTML = normalizedPower.get3SecPower();
         document.getElementById("watts").style.backgroundColor = powerColor(normalizedPower.get3SecPower());
     } else {
@@ -1968,7 +1971,7 @@ export async function processPower(power) {
     document.getElementById("vgear").innerHTML = vgear;
     // logger(5,power);
 
-    if (appStart.valueOf()===true) {
+    if (appStart) {
        
         
         totalPMWatts += power;
@@ -1985,7 +1988,7 @@ export async function processPower(power) {
         //logger(5,"seconds2add " + seconds2add);
 
         let distancem = 0;
-        if (bMetric.valueOf()===true) {
+        if (bMetric) {
             distancem = (totalDistance + initialDistance - lastRouteDistance) * 1000; // km2meters
         } else {
             distancem = (totalDistance + initialDistance - lastRouteDistance) * miles2meters;
@@ -2019,7 +2022,7 @@ export async function processPower(power) {
             lastRouteSeconds = totalSeconds;
             lastRouteDistance = totalDistance;
             initialDistance = 0;
-            if (!loopRoute.valueOf()===false) {
+            if (!loopRoute) {
                 if (confirm("Route Ended, Save Ride?") == true) {
                     //saveGPS();
                     saveData();
@@ -2055,7 +2058,7 @@ export async function processPower(power) {
 function updateHUD() {
   
     /************************ Update HUD accumulate totals and averages **********************/
-     if (appStart.valueOf()===true) {
+     if (appStart) {
         totalSpeed += velocity;
         totalSpeedPts++;
         totalVelocity += velocity;
@@ -2072,7 +2075,7 @@ function updateHUD() {
         let gpxSeconds = gpxArray[gradeIndex].seconds - gpxArray[0].seconds + videoSeconds2add;
         seekVideo(gpxSeconds, syncSeconds);
         let ratio = velocity / 15.0;
-        if (bUseAveVelocity.valueOf()===true) {
+        if (bUseAveVelocity) {
             if (totalVelocityPts == 5) {
                 let aVelo = totalVelocity / totalVelocityPts;
                 let aMph = totalMph / totalMphPts;
@@ -2097,7 +2100,7 @@ function updateHUD() {
             changeVideoSpeed(ratio, gpxSeconds, totalSeconds);
         }
 
-        if (smartTrainerConnected .valueOf()===true&& !ERGMode.valueOf()===true && !bUseHRPower.valueOf()===true) {
+        if (smartTrainerConnected && !ERGMode && !bUseHRPower) {
             rpmAutoShift(currentRpm, activeRpm);
             gradeAutoShift(nextGrade);
 
@@ -2118,7 +2121,7 @@ function updateHUD() {
             }
             lastEffectiveGrade = effectiveGrade;
         } // if smarttrainerconnected
-         if (smartTrainerConnected.valueOf()===true && bUseHRPower.valueOf()===true && bHRConnected.valueOf()===true) { // use HR to set target power
+         if (smartTrainerConnected && bUseHRPower && bHRConnected) { // use HR to set target power
              setHRPower(heartRate);
             //  setHRRestance(heartRate);
         }
@@ -2126,7 +2129,7 @@ function updateHUD() {
     } // if appstart
     }
 function setHRResistance(hr) {
-       if (!appStart.valueOf()===true || hr <= minHR || currentRpm < 40 || (totalSeconds % 10 != 0)) { //Check every 10 seconds when pedaling
+       if (!appStart || hr <= minHR || currentRpm < 40 || (totalSeconds % 10 != 0)) { //Check every 10 seconds when pedaling
            return;
        }
        logger(5,"setHRPower " + hr);
@@ -2148,7 +2151,7 @@ function setHRResistance(hr) {
       
 }
 function setHRPower(hr) {
-       if (!appStart.valueOf()===true || hr <= minHR || currentRpm < 40 || (totalSeconds % 10 != 0)) { //Check every 10 seconds when pedaling
+       if (!appStart || hr <= minHR || currentRpm < 40 || (totalSeconds % 10 != 0)) { //Check every 10 seconds when pedaling
            return;
        }
        logger(5,"setHRPower " + hr);
@@ -2179,11 +2182,11 @@ function calculateVelocity(power) {
 
  /***********  Calculate velocity from power, grade, etc ********************************/
     let weight = riderWeight / lbs2kg;
-    if (bMetric.valueOf()===true) {
+    if (bMetric) {
         weight = riderWeight;
     }
      var bikelbs=22.0;
-    if ((powerMeterConnected.valueOf()===true || bUseTrainerPhysics.valueOf()===true)  // use calculation that includes inertia if only power meter
+    if ((powerMeterConnected || bUseTrainerPhysics)  // use calculation that includes inertia if only power meter
       // && totalPMWattsPts > 10
        ) { // seed new trainer physics model
     let mass = weight+(bikelbs/lbs2kg);
@@ -2208,9 +2211,9 @@ function calculateVelocity(power) {
        
         //var hdwmph = 0.0; 
        
-        if (bUseWind.valueOf()===true && windSpeed > 0) {
+        if (bUseWind && windSpeed > 0) {
            
-            if (bUseWindRecalculate.valueOf===true && totalWindPts++ % 10 == 0) { // recalculation wind every 10 seconds
+            if (bUseWindRecalculate&& totalWindPts++ % 10 == 0) { // recalculation wind every 10 seconds
                 newWindSpeed=randomNormal(windSpeed, windSpeed/4); // mean 2, standard deviation 5
                 newWindDirection = simulateWindDirection(windDirection, 25);
                 logger(5,"New Wind Speed "+newWindSpeed.toFixed(0) + " New Wind Direction "+ newWindDirection.toFixed(0));
@@ -2246,7 +2249,7 @@ function calculateVelocity(power) {
         logger(7,"watts " + power + " grade "+ (grade*100.0).toFixed(1) + " v2 " + (velocity*mps2mph).toFixed(2));
         speed = velocity;
     }
-     if (bMetric.valueOf()===true) {
+     if (bMetric) {
         velocity = velocity * mps2kph;
     } else {
         velocity = velocity * mps2mph;
@@ -2273,7 +2276,7 @@ function calculateVelocity(power) {
 }
 
 function determineGrade() {
-     if (bUseSmoothGrade.valueOf()===true) {
+     if (bUseSmoothGrade) {
                 grade = gpxArray[gradeIndex + 1].smoothGrade;
             } else {
                 grade = gpxArray[gradeIndex + 1].grade;
@@ -2338,7 +2341,7 @@ function updateNewGPX(power) {
     }
 
 function rpmAutoShift(currentRpm, activeRpm) {
-    if (bUseAutoShiftRPM.valueOf()===true && cadenceConnected.valueOf()===true && currentRpm > activeRpm) {
+    if (bUseAutoShiftRPM && cadenceConnected&& currentRpm > activeRpm) {
         if (currentRpm > maxrpm) {
             if (vgear < maximumIncline) {
                 vgear++;
@@ -2354,7 +2357,7 @@ function rpmAutoShift(currentRpm, activeRpm) {
     }
 }
 function gradeAutoShift(nextGrade) {
-    if (bUseAutoShiftGrade.valueOf()===true && gradeIndex != lastGradeIndex) {
+    if (bUseAutoShiftGrade && gradeIndex != lastGradeIndex) {
         let currentGrade = grade * 100.0;
         nextGrade = nextGrade * 100.0;
 
@@ -2372,7 +2375,7 @@ function gradeAutoShift(nextGrade) {
     }
 }
 function gradeAutoShift2(nextGrade) {
-    if (bUseAutoShift.valueOf()===true && gradeIndex != lastGradeIndex) {
+    if (bUseAutoShift && gradeIndex != lastGradeIndex) {
         let currentGrade = grade * 100.0;
         nextGrade = nextGrade * 100.0;
         let diff = (nextGrade - currentGrade) * (trainerDifficulty / 100.0);
@@ -2448,7 +2451,7 @@ export function startTimer() {
     //try {
     logger(5,"start timer..." + appStart);
 
-    if (!trainerConnected.valueOf()===true && heartRate == 0) {
+    if (!trainerConnected && heartRate == 0) {
         alert("Connect a trainer, power meter, heart rate monitor or check VP (Virtual Power)");
         return;
     }
@@ -2456,11 +2459,11 @@ export function startTimer() {
         alert("Select a ride or gpx file");
         return;
     }
-    if (!appStarted.valueOf()===true) {
+    if (!appStarted) {
         appStarted = true;
         initStartLoc();
     }
-    if (!appStart.valueOf()===true) {
+    if (!appStart) {
         beginTime = Date.now();
         logger(5,"starting timer..." + beginTime);
         appStart = true;
@@ -2517,7 +2520,7 @@ async function printTime() {
     }
 }
 function processWorkout(millis) {
-    if (bWorkout.valueOf()===true) {
+    if (bWorkout) {
         workoutTime = workoutTime - millis;
         totalWorkoutTime += millis;
         if (workoutTime < 100) {
@@ -2534,7 +2537,7 @@ function processWorkout(millis) {
     }
 }
 function processVirtualWatts() {
-    if (bUseVirtualWatts.valueOf()===true) {
+    if (bUseVirtualWatts) {
         processPower(virtualPower);
     }
 }
@@ -2671,7 +2674,8 @@ function saveData() {
         }
 
     }
-    
+    let activity="Bike";
+    if (runPod) {activity="Run";}
     let text =
         "datetime," +
         new Date().toLocaleString() +
@@ -2705,7 +2709,9 @@ function saveData() {
         ",PwrNP," +
         Number(PowerMeterNP).toFixed(0) +
         ",Pwr ave watts," +
-        Number(PowerMeterAveWatts).toFixed(0) ;
+        Number(PowerMeterAveWatts).toFixed(0) +
+        ",Activity," +
+        activity ;
 
     let data = new Blob([text], {
         type: "text/plain",
@@ -2863,8 +2869,8 @@ function getGPS() {
 
     
 export function upArrow() {
-    if (ERGMode.valueOf()===true) {
-        if (bWorkout.valueOf()===true) {
+    if (ERGMode) {
+        if (bWorkout) {
             powerFTP = Number(powerFTP) + 10;
             logger(3,"New ftp " + powerFTP);
             //alert("Temporary ftp "+powerFTP);
@@ -2889,8 +2895,8 @@ export function upArrow() {
     }
 }
 export function downArrow() {
-    if (ERGMode.valueOf()===true) {
-        if (bWorkout.valueOf()===true) {
+    if (ERGMode) {
+        if (bWorkout) {
             powerFTP = Number(powerFTP) - 10;
             logger(5,"New ftp " + powerFTP);
             //alert("Temporary ftp "+powerFTP);
@@ -2915,13 +2921,13 @@ export function downArrow() {
     }
 }
 export function minusKey() {
-    if (bUseHRPower.valueOf()===true) {
+    if (bUseHRPower) {
         targetHR-=5;
          document.getElementById("targethrlbl").innerHTML = targetHR;
          hrTargetPower =  powerZoneHR(hrColor(targetHR));
          document.getElementById("windlbl").innerHTML = hrTargetPower.toFixed(0);
     }
-    else if (bUseVirtualWatts.valueOf()===true) {
+    else if (bUseVirtualWatts) {
         if (virtualPower > 10.0) {
             virtualPower = Number(virtualPower) - 10.0;
         }
@@ -2937,13 +2943,13 @@ export function minusKey() {
    
 }
 export function plusKey() {
-    if (bUseHRPower.valueOf()===true) {
+    if (bUseHRPower) {
         targetHR+=5;
           document.getElementById("targethrlbl").innerHTML = targetHR;
          hrTargetPower =  powerZoneHR(hrColor(targetHR));
          document.getElementById("windlbl").innerHTML = hrTargetPower.toFixed(0);
     }
-    else if (bUseVirtualWatts.valueOf()===true) {
+    else if (bUseVirtualWatts) {
         virtualPower = Number(virtualPower) + 10.0;
     } else {
         vgear++;
@@ -2977,7 +2983,7 @@ function hideWorkout() {
 function toggleMapsize() {
 
     var x = document.getElementById("map");
-    if (!bUseLargeMap.valueOf()===true) {
+    if (!bUseLargeMap) {
         document.getElementById("map").setAttribute("class", "fullmap");
         //x.style.width=1600;
         // x.style.height=800;
@@ -3047,7 +3053,7 @@ function showWorkoutCells() {
     ctx.canvas.hidden = true;
 }
 function toggleCalibration() {
-    if (bUseCalibration.valueOf()==="true") {
+    if (bUseCalibration) {
         bUseCalibration = false;
         logger(3,"Calibration off");
     } else {
@@ -3057,7 +3063,7 @@ function toggleCalibration() {
 }
 
 function toggleZeroRPMZeroPower() {
-    if (bZeroRPMZeroPower.valueOf()==="true") {
+    if (bZeroRPMZeroPower) {
         bZeroRPMZeroPower = false;
         logger(3,"bZeroRPMZeroPower off"+bZeroRPMZeroPower);
     } else {
@@ -3066,22 +3072,22 @@ function toggleZeroRPMZeroPower() {
     }
 }
 function toggle3SecPower() {
-    if (bUse3SecPower.valueOf()==="true") {
-        bUse3SecPower = "false";
+    if (bUse3SecPower) {
+        bUse3SecPower = false
         logger(3,"bUse3SecPower off"+bUse3SecPower);
     } else {
-        bUse3SecPower = "true";
+        bUse3SecPower = true
         logger(3,"bUse3SecPower on"+bUse3SecPower);
     }
 }
 function toggleHRPower() {
-    if (bUseHRPower.valueOf()==="true") {
-        bUseHRPower = "false";
+    if (bUseHRPower) {
+        bUseHRPower = false
         
         logger(3,"bUseHRPower off"+bUseHRPower);
-          bUseWind = "false";
+          bUseWind = false
     } else {
-        bUseHRPower = "true";
+        bUseHRPower = true;
         
         logger(3,"bUseHRPower on"+bUseHRPower);
     }
@@ -3089,26 +3095,26 @@ function toggleHRPower() {
     updateHRPower();
 }
 function updateHRPower() {
-    if (bUseHRPower.valueOf()==="true") {
+    if (bUseHRPower) {
          hrTargetPower =  powerZoneHR(hrColor(targetHR));
         document.getElementById("targethrlbl").innerHTML = targetHR;
          document.getElementById("targethrlbl").className = "fa fa-heartbeat"
         document.getElementById("windlbl").innerHTML = hrTargetPower.toFixed(0);
          document.getElementById("windlbl").className = "fa fa-bolt";
-        logger(3,"updateHRPower on"+bUseHRPower.valueOf());    
+        logger(3,"updateHRPower on"+bUseHRPower);    
         bUseWind=false; //turn wind off;
     } else {
         document.getElementById("targethrlbl").innerHTML = "";
          document.getElementById("targethrlbl").className = "";
          document.getElementById("windlbl").innerHTML = "";
          document.getElementById("windlbl").className = "";
-        logger(3,"updateHRPower off"+bUseHRPower.valueOf());
+        logger(3,"updateHRPower off"+bUseHRPower);
     }
    
 }
 
 function toggleWind() {
-    if (bUseWind.valueOf()===true) {
+    if (bUseWind) {
         bUseWind = false;
         headWindMPH=0;
        
@@ -3123,18 +3129,18 @@ function toggleWind() {
     }
 }
 function toggleAutoShift() {
-    if (!bUseAutoShift.valueOf()===true) {
+    if (!bUseAutoShift) {
         bUseAutoShift = true;
         bUseAutoShiftRPM = true;
         bUseAutoShiftGrade = false;
         document.getElementById("vgearl").innerHTML = "<b>VGear(AR)</b>";
-    } else if (bUseAutoShiftRPM.valueOf()===true) {
+    } else if (bUseAutoShiftRPM) {
         bUseAutoShift = true;
         bUseAutoShiftRPM = false;
         bUseAutoShiftGrade = true;
         baseVgear = vgear; // Make base vgear the current vgear
         document.getElementById("vgearl").innerHTML = "<b>VGear(AG)</b>";
-    } else if (bUseAutoShiftGrade.valueOf()===true) {
+    } else if (bUseAutoShiftGrade) {
         bUseAutoShift = false;
         bUseAutoShiftRPM = false;
         bUseAutoShiftGrade = false;
@@ -3166,16 +3172,16 @@ function setAutoShift(selection) {
     
 }
 function hideShowERG() {
-    if (bWorkout.valueOf()===true) {
+    if (bWorkout) {
         tpower = Number(zwoArray[workoutIndex].power) * powerFTP;
     }
-    if (ERGMode.valueOf()===true) {
+    if (ERGMode) {
         ERGMode = false;
         document.getElementById("twattsl").innerHTML = "<b>Target</b>";
         document.getElementById("twatts").style.backgroundColor = powerColor(tpower);
         //document.getElementById('twatts').style.opacity=0.5;
         showVGear();
-        if (!bWorkout.valueOf()===true) {
+        if (!bWorkout) {
             hideWorkoutCells();
             if (smartTrainerConnected) {
                 let grade = document.getElementById("grade").textContent;
@@ -3191,7 +3197,7 @@ function hideShowERG() {
         ERGMode = true;
         document.getElementById("twattsl").innerHTML = "<b>Target(E)</b>";
 
-        if (smartTrainerConnected.valueOf()===true) {
+        if (smartTrainerConnected) {
             trainerCommands.sendTargetPower(tpower);
             // sendTargetPower(tpower);
         }
@@ -3199,7 +3205,7 @@ function hideShowERG() {
         document.getElementById("twatts").style.backgroundColor = powerColor(tpower);
         //document.getElementById('twatts').style.opacity=0.5;
         hideVGear();
-        if (!bWorkout.valueOf()===true) {
+        if (!bWorkout) {
             showWorkoutCells();
 
             if (smartTrainerConnected) {

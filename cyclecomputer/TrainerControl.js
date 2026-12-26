@@ -2,6 +2,10 @@ import {printWatts} from './ftms.js';
 import {trainerConnected,smartTrainerConnected} from './cyclecomputer.js';
 const serviceIds = {
     serviceFTMS: 0x1826,
+    treadmillData: 0x2acd,
+    treadmillControl: 0x2ad9,
+    supportedSpeedRange: 0x2ad4,
+    supportedInclinationRange: 0x2ad5,
     indoorBikeData: 0x2ad2,
     trainerControl: 0x2ad9
     
@@ -15,13 +19,14 @@ export class TrainerControl {
     constructor() {
         this.controlPointCharacteristic = null;
         this.trainerDataCharacteristic = null;
+        this.treadmillDataCharacteristic = null;
         this.device = null;
         this.server = null;
         this.service = null;
 
 
-      
-        this.supportedResistanceRangeCharacteristic = null;
+        this.supportedSpeedRangeCharacteristic = null;
+        this.supportedInclinationRangeCharacteristic = null;
         this.currentSpeed = 0;
         this.heartRates = [];
 
@@ -56,23 +61,39 @@ export class TrainerControl {
             filters: [{ services: [serviceIds.serviceFTMS] }]
         });
         this.device .addEventListener('gattserverdisconnected', this.onDisconnected);
-	console.log("TrainerControl: connect");
+	    console.log("TrainerControl: connect");
         this.server = await this.device.gatt.connect();
         this.service = await this.server.getPrimaryService(serviceIds.serviceFTMS);
 
       
          this.controlPointCharacteristic = await this.service.getCharacteristic('fitness_machine_control_point');
-          this.controlPointCharacteristic.addEventListener('characteristicvaluechanged', this.handleCPNotifications.bind(this));
-        console.log("TrainerControl: start CP notification");
-        await this.controlPointCharacteristic.startNotifications();
-      
-          this.trainerDataCharacteristic = await this.service.getCharacteristic('indoor_bike_data');
-	    console.log("TrainerControl: start notification");
-        await this.trainerDataCharacteristic.startNotifications();
-        this.trainerDataCharacteristic.addEventListener('characteristicvaluechanged', this.handleNotifications.bind(this));
- 	  this.supportedResistanceRangeCharacteristic = await this.service.getCharacteristic(0x2ad6);
-  //   this.supportedSpeedRangeCharacteristic = await this.service.getCharacteristic(0x2ad4);
-  //   this.supportedInclinationRangeCharacteristic = await this.service.getCharacteristic(0x2ad5);
+        if (this.controlPointCharacteristic != null) {
+            this.controlPointCharacteristic.addEventListener('characteristicvaluechanged', this.handleCPNotifications.bind(this));
+            console.log("TrainerControl: start CP notification");
+            await this.controlPointCharacteristic.startNotifications();
+            }
+        
+        this.trainerDataCharacteristic = await this.service.getCharacteristic('indoor_bike_data');
+        if (this.trainerDataCharacteristic != null) {
+	        console.log("TrainerControl: start trainer data notification");
+            await this.trainerDataCharacteristic.startNotifications();
+            this.trainerDataCharacteristic.addEventListener('characteristicvaluechanged', this.handleTrainerNotifications.bind(this));
+            }
+        /*
+ 	    this.treadmillDataCharacteristic = await this.service.getCharacteristic(serviceIds.treadmillData);
+        if (this.treadmillDataCharacteristic != null) {
+            console.log("TrainerControl: start treadmill data notification");
+            await this.treadmillDataCharacteristic.startNotifications();
+            this.treadmillDataCharacteristic.addEventListener('characteristicvaluechanged', this.handleNotifications.bind(this));
+            this.supportedSpeedRangeCharacteristic = await this.service.getCharacteristic(serviceIds.supportedSpeedRange);
+            this.supportedInclinationRangeCharacteristic = await this.service.getCharacteristic(serviceIds.supportedInclinationRange);
+            }
+            */
+
+        //this.controlPointCharacteristic = await this.service.getCharacteristic(serviceIds.treadmillControl);
+        //await controlPointCharacteristic.startNotifications();
+        //controlPointCharacteristic.addEventListener('characteristicvaluechanged', logValue);
+
        
   	
     }
@@ -84,27 +105,41 @@ export class TrainerControl {
         */
         this.device = device;
         this.device .addEventListener('gattserverdisconnected', this.onDisconnected);
-	console.log("TrainerControl: connect");
+	    console.log("TrainerControl: connect");
+       console.log("TrainerControl: connect");
         this.server = await this.device.gatt.connect();
         this.service = await this.server.getPrimaryService(serviceIds.serviceFTMS);
 
       
          this.controlPointCharacteristic = await this.service.getCharacteristic('fitness_machine_control_point');
-          this.controlPointCharacteristic.addEventListener('characteristicvaluechanged', this.handleCPNotifications.bind(this));
-        console.log("TrainerControl: start CP notification");
-        await this.controlPointCharacteristic.startNotifications();
-      
-   //  document.getElementById('wattsl').style.backgroundColor = 'green';
-   // document.getElementById('wattsl').style.opacity=0.5;
-     
-          this.trainerDataCharacteristic = await this.service.getCharacteristic('indoor_bike_data');
-	    console.log("TrainerControl: start notification");
-        await this.trainerDataCharacteristic.startNotifications();
-        this.trainerDataCharacteristic.addEventListener('characteristicvaluechanged', this.handleNotifications.bind(this));
-     
- 	  this.supportedResistanceRangeCharacteristic = await this.service.getCharacteristic(0x2ad6);
-    // this.supportedSpeedRangeCharacteristic = await this.service.getCharacteristic(0x2ad4);
-    // this.supportedInclinationRangeCharacteristic = await this.service.getCharacteristic(0x2ad5);
+        if (this.controlPointCharacteristic != null) {
+            this.controlPointCharacteristic.addEventListener('characteristicvaluechanged', this.handleCPNotifications.bind(this));
+            console.log("TrainerControl: start CP notification");
+            await this.controlPointCharacteristic.startNotifications();
+            }
+        
+        this.trainerDataCharacteristic = await this.service.getCharacteristic('indoor_bike_data');
+        if (this.trainerDataCharacteristic != null) {
+	        console.log("TrainerControl: start trainer data notification");
+            await this.trainerDataCharacteristic.startNotifications();
+            this.trainerDataCharacteristic.addEventListener('characteristicvaluechanged', this.handleTrainerNotifications.bind(this));
+            }
+        /*
+ 	    this.treadmillDataCharacteristic = await this.service.getCharacteristic(serviceIds.treadmillData);
+        if (this.treadmillDataCharacteristic != null) {
+            console.log("TrainerControl: start treadmill data notification");
+            await this.treadmillDataCharacteristic.startNotifications();
+            this.treadmillDataCharacteristic.addEventListener('characteristicvaluechanged', this.handleTreadmillNotifications.bind(this));
+            this.supportedSpeedRangeCharacteristic = await this.service.getCharacteristic(serviceIds.supportedSpeedRange);
+            this.supportedInclinationRangeCharacteristic = await this.service.getCharacteristic(serviceIds.supportedInclinationRange);
+            }
+            */
+
+        //this.controlPointCharacteristic = await this.service.getCharacteristic(serviceIds.treadmillControl);
+        //await controlPointCharacteristic.startNotifications();
+        //controlPointCharacteristic.addEventListener('characteristicvaluechanged', logValue);
+
+    
        
   	
     }
@@ -181,9 +216,14 @@ export class TrainerControl {
 	}
 
     
-    handleNotifications(event) {
+    handleTrainerNotifications(event) {
 	//console.log("TrainerControl: handleNotifications"+event);
-	printWatts(event);
+	    printWatts(event);
+        
+    }
+
+
+ handleTreadmillNotifications(event) {
         let value = event.target.value;
         var flags = value.getUint16(0, /*littleEndian=*/true);
         // 2octets for flags, 2octets for instant speed, nextPosition is incremented following the number of octets for each value
@@ -215,7 +255,7 @@ export class TrainerControl {
         if ((flags & (1 << 11)) != 0) { posRemainTime = nextPosition; nextPosition += 2; }
         if ((flags & (1 << 12)) != 0) { posForceBelt = nextPosition; nextPosition += 4; }
 
-        const result = new TrainerData();
+        const result = new TreadmillData();
 
         // instantaneous speed
         const speed = value.getUint16(2, /*littleEndian=*/true) / 100;
@@ -250,7 +290,6 @@ export class TrainerControl {
         }
         this.dataHandler.forEach(cb => cb(result));
     }
-
 
 
 
