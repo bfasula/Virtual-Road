@@ -806,15 +806,18 @@ window.addEventListener("storage", (event) => {
           break;
       case "checkboxState" :
            if (event.newValue.valueOf() === "true") { bUseMetric = true;} else {bUseMetric=false;}
+          logger(5,"useMetric "+bUseMetric);
           break;
     case "checkboxSmoothGrade" :
            if (event.newValue.valueOf() === "true") { bUseSmoothGrade = true;} else {bUseSmoothGrade=false;}
+           logger(5,"bUseSmoothGrade "+bUseSmoothGrade);
         break;
     case "checkboxZeroRPMWatts" :
            if (event.newValue.valueOf() === "true") { bUseZeroRPMWatts = true;} else {bUseZeroRPMWatts=false;}
         break;
     case "checkbox3SecPower" :
            if (event.newValue.valueOf() === "true") { bUse3SecPower = true;} else {bUse3SecPower=false;}
+           logger(5,"bUse3SecPower "+bUse3SecPower);
         break;
            case "checkboxWind" :      
            if (event.newValue.valueOf() === "true") { bUseWind = true;} else {bUseWind=false;}
@@ -928,13 +931,15 @@ if (bUseMetric == null || !bUseMetric) {
     logger(3,"bUseMetric1=false"); //correct
     bMetric = false;
 }
-else if (bUseMetric) {
+else  {
     logger(3,"bUseMetric2=true");
     bMetric = true;
       document.getElementById("speedl").innerHTML = "<b>KPH</b>";
     document.getElementById("avespeedl").innerHTML = "<b>Ave KPH</b>";
     document.getElementById("distancel").innerHTML = "<b>Kilometers</b>";
 }
+bMetric=bUseMetric;
+logger(1,"bMetric " + bMetric);
 /*
 calibrationPct = localStorage.getItem(".calibrationPct");
 bUseMetric = localStorage.getItem("checkboxState");
