@@ -486,7 +486,7 @@ const delay = ms => new Promise(res => setTimeout(res, ms));
 
 var riderWeight ;
 var riderAge;
-var trainerDifficulty ;
+export var trainerDifficulty ;
 let lastTrainerDifficulty=0;
 var syncSeconds;
 var pauseSpeed;
@@ -530,6 +530,7 @@ let totalWorkoutTime=0;
 let markerFrequency=1; // update gpx map every 5 gps points
 //export let bMetric=false;
 export var bMetric=false;
+var bUseMetric=false;
 export var videoSeconds2add=0;
 export let initialDistance = 0; //miles
 export var minimumIncline=-15.0;
@@ -805,8 +806,8 @@ window.addEventListener("storage", (event) => {
           hideElevationChart();
           break;
       case "checkboxState" :
-           if (event.newValue.valueOf() === "true") { bUseMetric = true;} else {bUseMetric=false;}
-          logger(5,"useMetric "+bUseMetric);
+           if (event.newValue.valueOf() === "true") { bMetric = true;} else {bMetric=false;}
+          logger(5,"useMetric "+bMetric);
           break;
     case "checkboxSmoothGrade" :
            if (event.newValue.valueOf() === "true") { bUseSmoothGrade = true;} else {bUseSmoothGrade=false;}
@@ -902,7 +903,7 @@ let bUseZeroRPMWatts = localStorage.getItem("checkboxZeroRPMWatts");
 logger(1,"Use RPM 0 Watts 0 " + bUseZeroRPMWatts);
 
 
-let bUseMetric = localStorage.getItem("checkboxState");
+bUseMetric = localStorage.getItem("checkboxState");
 let bUseSmoothGrade = localStorage.getItem("checkboxSmoothGrade");
 let bUse3SecPower = localStorage.getItem("checkbox3SecPower");
 let bUseHRPower = localStorage.getItem("checkboxHrPower");
@@ -927,7 +928,8 @@ logger(1,"2Use Smooth Grade " + bUseSmoothGrade);
 logger(1,"2Use Wind " + bUseWind);
 logger(1,"2Use 3Sec Power " + bUse3SecPower);
 logger(1,"2Use HR Target " + bUseHRPower);
-if (bUseMetric == null || !bUseMetric) {
+
+if (bUseMetric == null || bUseMetric.valueOf()==="false") {
     logger(3,"bUseMetric1=false"); //correct
     bMetric = false;
 }
@@ -938,8 +940,10 @@ else  {
     document.getElementById("avespeedl").innerHTML = "<b>Ave KPH</b>";
     document.getElementById("distancel").innerHTML = "<b>Kilometers</b>";
 }
-bMetric=bUseMetric;
+
+//bMetric=bUseMetric;
 logger(1,"bMetric " + bMetric);
+
 /*
 calibrationPct = localStorage.getItem(".calibrationPct");
 bUseMetric = localStorage.getItem("checkboxState");
@@ -1077,6 +1081,19 @@ if (!maximumIncline) {
     maximumIncline = 10;
     localStorage.setItem(".maxGrade", maximumIncline);
 }
+ if (bMetric.valueOf() === "true") { bMetric = true;} else {bMetric=false;}
+ 
+           if (bUseSmoothGrade.valueOf() === "true") { bUseSmoothGrade = true;} else {bUseSmoothGrade=false;}
+  
+           if (bUseZeroRPMWatts.valueOf() === "true") { bUseZeroRPMWatts = true;} else {bUseZeroRPMWatts=false;}
+ 
+           if ( bUse3SecPower.valueOf() === "true") { bUse3SecPower = true;} else {bUse3SecPower=false;}
+    
+           if (bUseWind.valueOf() === "true") { bUseWind = true;} else {bUseWind=false;}
+  
+         if ( bUseHRPower.valueOf() === "true") { bUseHRPower = true;} else {bUseHRPower=false;}
+
+  
 
 document.getElementById('trdiff').innerHTML = trainerDifficulty;
 document.getElementById('vgear').innerHTML = vgear;
@@ -1933,10 +1950,16 @@ export async function processPower(power) {
     /*********** Perform initialization first time through ****************/
     if (gpsArray === undefined || gpxArray.length == 0) {  
         logger(5,"gpsArray undefined");
+        /*
          document.getElementById('speedl').innerHTML="mph";
         document.getElementById('avespeedl').innerHTML="mph";
           document.getElementById('speedl').className="fa fa-tachometer-alt";
         document.getElementById('avespeedl').className="fa fa-tachometer-alt";
+          document.getElementById('wattsl').innerHTML="watts";
+        //document.getElementById('awattsl').innerHTML="AVE WATTS";
+          document.getElementById('wattsl').className="fa fa-bolt";
+       // document.getElementById('awattsl').className="fa fa-bolt";
+       */
         //gpsIndex=0;
         gpsArray = Array(gpxArray.length * 10); // for upto 10 laps
 
@@ -1953,6 +1976,7 @@ export async function processPower(power) {
 
         }
         */
+        /*
         if (smartTrainerConnected) {
             try {
                 logger(5,trainerCommands.getSupportedResistanceRange());
@@ -1961,8 +1985,9 @@ export async function processPower(power) {
                         console.error("Could not get supported ranges:", error);
              }
             }
-  
+  */
     }
+    
     normalizedPower.addPower(power);
     if (bUse3SecPower && normalizedPower.get3SecPower() > 0) {
         document.getElementById("watts").innerHTML = normalizedPower.get3SecPower();
@@ -1994,7 +2019,10 @@ export async function processPower(power) {
 
         let distancem = 0;
         if (bMetric) {
+            logger(5,"bUseMetric true "+bMetric);
             distancem = (totalDistance + initialDistance - lastRouteDistance) * 1000; // km2meters
+             logger(5,"usemetric totalDistance " + totalDistance.toFixed(2) + " initialDistance "+initialDistance.toFixed(2)
+                   + " lastRouteDistance "+ lastRouteDistance.toFixed(2));
         } else {
             distancem = (totalDistance + initialDistance - lastRouteDistance) * miles2meters;
             logger(5,"totalDistance " + totalDistance.toFixed(2) + " initialDistance "+initialDistance.toFixed(2)
@@ -2188,6 +2216,7 @@ function calculateVelocity(power) {
  /***********  Calculate velocity from power, grade, etc ********************************/
     let weight = riderWeight / lbs2kg;
     if (bMetric) {
+        logger(5,"bUseMetric true "+bMetric);
         weight = riderWeight;
     }
      var bikelbs=22.0;
@@ -2255,6 +2284,7 @@ function calculateVelocity(power) {
         speed = velocity;
     }
      if (bMetric) {
+         logger(5,"bUseMetric true "+bMetric);
         velocity = velocity * mps2kph;
     } else {
         velocity = velocity * mps2mph;
@@ -2308,6 +2338,7 @@ function updateNewGPX(power) {
             /////////////logger(5,"i="+i);
             elevation = gpxArray[gradeIndex].ele;
             if (bMetric) {
+                logger(5,"bUseMetric true "+bMetric);
                 mph = gpxArray[gradeIndex].mps * mps2kph;
             } else {
                 mph = gpxArray[gradeIndex].mps * mps2mph;
@@ -2419,13 +2450,15 @@ function initStartLoc() {
     );
     if (initialDistance > 0) {
         let i = 0;
-        if (bMetric) {
+        if (!bMetric) {
+            logger("initStartLoc metric "+bMetric);
+            logger(5,"bUseMetric false "+bMetric);
             i = findGPX(initialDistance);
         } else {
-            i = findGPX(initialDistance * miles2meters);
+            i = findGPX(initialDistance * miles2meters); // convert to meters
         }
         let gpxSeconds = gpxArray[i].seconds - gpxArray[0].seconds + videoSeconds2add;
-        logger(5,"initLoc gpxSeconds " + gpxSeconds);
+        logger(5,"initLoc gpxSeconds " + gpxSeconds+" initialDistance mi "+initialDistance   );
         seekVideo(gpxSeconds, syncSeconds);
     } else {
         logger(5,"Invalid initLoc");

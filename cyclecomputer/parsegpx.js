@@ -344,6 +344,7 @@ function processXML(response, file, description) {
       "flatPercent "+classifyResult.details.flatPercent+ ","+
       "reversalCount "+classifyResult.details.reversalCount;
     logger(3,hoverText);
+    logger(3,"youtube videoid " + youtubeVideoId);
     /*
 	const result = calculateClimbingFromGPX(response);
 	logger(5,`Elevation gain: ${result.totalClimb} m`);
@@ -565,6 +566,7 @@ function processXML(response, file, description) {
     logger(3,"total seconds " + totalSeconds);
 	logger(3,"total points " + gpxIndex);
 	logger(3,"gpxArray size " + gpxArray2.length);
+    logger(3,"youtube videoid" + youtubeVideoId+"'");
      gpxArray = Array(gpxIndex);
     for (var i = 0; i < gpxIndex; i++) {
         gpxArray[i]=gpxArray2[i];
@@ -599,7 +601,8 @@ logger(5,classifyResult);
          logger(3,routeDesc);
          }
     let hours = totalSeconds / 3600.0;
-	if (bMetric === 'true') {
+	if (bMetric) {
+        logger(5,"parsegpx using metric");
         let kilometers= totaldistancem / 1000;
         let kph = kilometers / hours;
 		document.getElementById('pctlbl').innerHTML = "."+ routeDesc + " " + routeType + " - "
@@ -633,7 +636,7 @@ export function drawMap() {
 	}
 }
 export function findGPX(distance) {
-	//logger(5,"finding " + distance);
+	logger(5,"finding distance " + distance);
 	for (var i = 0; i < gpxArray.length; i++) {
 		// logger(5,"i " + i+" lat "+gpxArray[i].lat+" lon "+gpxArray[i].lon+" ele "+gpxArray[i].ele
 		//+" seconds "+gpxArray[i].seconds+" grade "+gpxArray[i].grade+" distance "+gpxArray[i].distance+" mps "+gpxArray[i].mps);
@@ -1172,6 +1175,7 @@ export function classifyRouteFromGPXPoints(points) {
         }
       
 if (bMetric) {
+    logger(5,"bUseMetric true "+bMetric);
   return {
     category,
     details: {

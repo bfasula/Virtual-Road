@@ -8,6 +8,10 @@ export class TrainerCommands {
         const data = new Uint8Array([0]);
         await this.trainerControl.sendCommand(data);
     }
+     async reset() {
+        const data = new Uint8Array([1]);
+        await this.trainerControl.sendCommand(data);
+    }
 
     async start() {
         const data = new Uint8Array([7]);
@@ -165,13 +169,13 @@ async sendTargetPower(power) {
         console.error('TrainerCommands:send Command', error);
     }
     }
-async  setInclination(inc) {
-    logger(7,"TrainerCommands:setInclination "+inc);
+async  setInclination(incpct) {
+    logger(7,"TrainerCommands:setInclination "+incpct);
    
     const buffer = new ArrayBuffer(3);
     const view = new DataView(buffer);
     view.setUint8(0, 0x3);
-    view.setInt16(1, (inc * 10), true);
+    view.setInt16(1, (incpct * 10), true);
     try {
         
        await this.trainerControl.sendCommand(view); ;

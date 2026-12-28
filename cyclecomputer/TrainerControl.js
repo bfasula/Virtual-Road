@@ -1,5 +1,8 @@
 import {printWatts} from './ftms.js';
 import {trainerConnected,smartTrainerConnected} from './cyclecomputer.js';
+import {processData} from './rsc.js';
+import { TrainerCommands } from "./TrainerCommands.js";
+
 const serviceIds = {
     serviceFTMS: 0x1826,
     treadmillData: 0x2acd,
@@ -31,6 +34,8 @@ export class TrainerControl {
         this.heartRates = [];
 
         this.dataHandler = [];
+      
+        let trainerCommands = new TrainerCommands(this);
     }
 
     async sendCommand(command) {
@@ -65,7 +70,7 @@ export class TrainerControl {
         this.server = await this.device.gatt.connect();
         this.service = await this.server.getPrimaryService(serviceIds.serviceFTMS);
 
-      
+      /*
          this.controlPointCharacteristic = await this.service.getCharacteristic('fitness_machine_control_point');
         if (this.controlPointCharacteristic != null) {
             this.controlPointCharacteristic.addEventListener('characteristicvaluechanged', this.handleCPNotifications.bind(this));
@@ -79,6 +84,7 @@ export class TrainerControl {
             await this.trainerDataCharacteristic.startNotifications();
             this.trainerDataCharacteristic.addEventListener('characteristicvaluechanged', this.handleTrainerNotifications.bind(this));
             }
+            */
         /*
  	    this.treadmillDataCharacteristic = await this.service.getCharacteristic(serviceIds.treadmillData);
         if (this.treadmillDataCharacteristic != null) {
@@ -93,7 +99,36 @@ export class TrainerControl {
         //this.controlPointCharacteristic = await this.service.getCharacteristic(serviceIds.treadmillControl);
         //await controlPointCharacteristic.startNotifications();
         //controlPointCharacteristic.addEventListener('characteristicvaluechanged', logValue);
+        
+        const characteristics = await service.getCharacteristics();
 
+        for (const characteristic of characteristics) {
+            console.log(characteristic.uuid, characteristic.properties);
+             if (characteristic.uuid.includes(serviceIds.treadmillData)) {
+                console.log("TrainerControl: start treadmill data notification");
+                await this.treadmillDataCharacteristic.startNotifications();
+                this.treadmillDataCharacteristic.addEventListener('characteristicvaluechanged', this.handleNotifications.bind(this));
+            }
+            if (characteristic.uuid.includes(serviceIds.supportedSpeedRange)) {
+                 this.supportedSpeedRangeCharacteristic = await this.service.getCharacteristic(serviceIds.supportedSpeedRange);
+            }
+            if (characteristic.uuid.includes(serviceIds.supportedInclinationRange)) {
+                this.supportedInclinationRangeCharacteristic = await this.service.getCharacteristic(serviceIds.supportedInclinationRange);
+            }
+            if (characteristic.uuid.includes(serviceIds.indoorBikeData)) {
+                this.trainerDataCharacteristic = await this.service.getCharacteristic('indoor_bike_data');
+	            console.log("TrainerControl: start trainer data notification");
+                await this.trainerDataCharacteristic.startNotifications();
+                this.trainerDataCharacteristic.addEventListener('characteristicvaluechanged', this.handleTrainerNotifications.bind(this));
+            }
+            if (characteristic.uuid.includes(serviceIds.indoorBikeData)) {
+                this.controlPointCharacteristic = await this.service.getCharacteristic('fitness_machine_control_point');
+                this.controlPointCharacteristic.addEventListener('characteristicvaluechanged', this.handleCPNotifications.bind(this));
+                console.log("TrainerControl: start CP notification");
+                await this.controlPointCharacteristic.startNotifications();
+            }
+        }
+        
        
   	
     }
@@ -106,11 +141,11 @@ export class TrainerControl {
         this.device = device;
         this.device .addEventListener('gattserverdisconnected', this.onDisconnected);
 	    console.log("TrainerControl: connect");
-       console.log("TrainerControl: connect");
+       
         this.server = await this.device.gatt.connect();
         this.service = await this.server.getPrimaryService(serviceIds.serviceFTMS);
 
-      
+      /*
          this.controlPointCharacteristic = await this.service.getCharacteristic('fitness_machine_control_point');
         if (this.controlPointCharacteristic != null) {
             this.controlPointCharacteristic.addEventListener('characteristicvaluechanged', this.handleCPNotifications.bind(this));
@@ -124,6 +159,8 @@ export class TrainerControl {
             await this.trainerDataCharacteristic.startNotifications();
             this.trainerDataCharacteristic.addEventListener('characteristicvaluechanged', this.handleTrainerNotifications.bind(this));
             }
+            */
+            
         /*
  	    this.treadmillDataCharacteristic = await this.service.getCharacteristic(serviceIds.treadmillData);
         if (this.treadmillDataCharacteristic != null) {
@@ -138,9 +175,37 @@ export class TrainerControl {
         //this.controlPointCharacteristic = await this.service.getCharacteristic(serviceIds.treadmillControl);
         //await controlPointCharacteristic.startNotifications();
         //controlPointCharacteristic.addEventListener('characteristicvaluechanged', logValue);
+     
+        const characteristics = await this.service.getCharacteristics();
 
+        for (const characteristic of characteristics) {
+            console.log(characteristic.uuid, characteristic.properties);
+             if (characteristic.uuid.includes(serviceIds.treadmillData)) {
+                console.log("TrainerControl: start treadmill data notification");
+                await this.treadmillDataCharacteristic.startNotifications();
+                this.treadmillDataCharacteristic.addEventListener('characteristicvaluechanged', this.handleNotifications.bind(this));
+            } else
+            if (characteristic.uuid.includes(serviceIds.supportedSpeedRange)) {
+                 this.supportedSpeedRangeCharacteristic = await this.service.getCharacteristic(serviceIds.supportedSpeedRange);
+            } else
+            if (characteristic.uuid.includes(serviceIds.supportedInclinationRange)) {
+                this.supportedInclinationRangeCharacteristic = await this.service.getCharacteristic(serviceIds.supportedInclinationRange);
+            } else
+            if (characteristic.uuid.includes("2ad2")) {
+                this.trainerDataCharacteristic = await this.service.getCharacteristic('indoor_bike_data');
+	            console.log("TrainerControl: start trainer data notification");
+                await this.trainerDataCharacteristic.startNotifications();
+                this.trainerDataCharacteristic.addEventListener('characteristicvaluechanged', this.handleTrainerNotifications.bind(this));
+            } else
+            if (characteristic.uuid.includes("2ad9")) {
+                this.controlPointCharacteristic = await this.service.getCharacteristic('fitness_machine_control_point');
+                console.log("TrainerControl: start CP notification");
+                await this.controlPointCharacteristic.startNotifications();
+                this.controlPointCharacteristic.addEventListener('characteristicvaluechanged', this.handleCPNotifications.bind(this));
+            }
+        }
     
-       
+      
   	
     }
 
@@ -258,8 +323,8 @@ export class TrainerControl {
         const result = new TreadmillData();
 
         // instantaneous speed
-        const speed = value.getUint16(2, /*littleEndian=*/true) / 100;
-        result.speed = speed;
+        const speedKph = value.getUint16(2, /*littleEndian=*/true) / 100;
+        result.speed = speedKph;
 
         //distance
         let distance = value.getUint16(posTotDistance, /*littleEndian=*/true);
@@ -289,6 +354,11 @@ export class TrainerControl {
             result.elapsedTime = elapsedTime;
         }
         this.dataHandler.forEach(cb => cb(result));
+     
+        let speedMps=speedKph*0.2777778; // convert kph to mps
+        
+        let effectiveGrade = processData(speedMps,distance);
+        trainerCommands.setInclination(effectiveGrade);
     }
 
 
